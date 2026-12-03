@@ -48,7 +48,7 @@ const negativeLabels:Record<string,string>={
  * Turns the stored criteria object (same shape as the AI output) into card labels.
  * Only values someone confirmed appear; "nao_informado" is never shown.
  */
-export function describeCriteria(stored:Record<string,unknown>|null|undefined):{confirmed:string[];attention:string[]} {
+export function describeCriteria(stored:Record<string,unknown>|null|undefined):{confirmed:string[];attention:string[];access?:string} {
   const c=stored??{};
   const confirmed:string[]=[];
   const attention:string[]=[];
@@ -59,7 +59,8 @@ export function describeCriteria(stored:Record<string,unknown>|null|undefined):{
   if(c["custo"]==="gratuito") confirmed.push("Gratuito");
   if(c["custo"]==="pago") confirmed.push(typeof c["valor"]==="string"&&c["valor"]?`Pago: ${c["valor"]}`:"Pago");
   if(Array.isArray(c["o_que_levar"])&&c["o_que_levar"].length) confirmed.push(`Leve: ${c["o_que_levar"].join(", ")}`);
-  if(typeof c["dica_de_acesso"]==="string"&&c["dica_de_acesso"]) confirmed.push(`Acesso: ${c["dica_de_acesso"]}`);
   if(c["costuma_lotar"]==="sim") attention.push(typeof c["horarios_de_lotacao"]==="string"&&c["horarios_de_lotacao"]?`Costuma lotar: ${c["horarios_de_lotacao"]}`:"Costuma lotar");
-  return {confirmed,attention};
+  // Dica de acesso é texto longo: vai para a seção "Como chegar", não para as pílulas.
+  const access=typeof c["dica_de_acesso"]==="string"&&c["dica_de_acesso"].trim()?c["dica_de_acesso"].trim():undefined;
+  return access?{confirmed,attention,access}:{confirmed,attention};
 }

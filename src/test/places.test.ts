@@ -49,3 +49,18 @@ describe("tempo desde a última confirmação", () => {
     expect(place.lastConfirmed).toMatch(/^Confirmado há/);
   });
 });
+
+describe("como chegar e subtítulo", () => {
+  it("a dica de acesso sai das pílulas e vai para o campo access", () => {
+    const place = rowToPlace({ ...base, criterios: { dica_de_acesso: "Entrada pela rampa da R. Augusta", custo: "gratuito" } });
+    expect(place.access).toBe("Entrada pela rampa da R. Augusta");
+    expect(place.criteria.some(c => c.startsWith("Acesso"))).toBe(false);
+    expect(place.criteria).toContain("Gratuito");
+  });
+
+  it("subtítulo mostra só o tipo, sem bairro", async () => {
+    const { placeSubtitle } = await import("@/data/mock-places");
+    const place = rowToPlace({ ...base, tipo_vaga: "estacionamento" });
+    expect(placeSubtitle(place, null)).toBe("Estacionamento");
+  });
+});
