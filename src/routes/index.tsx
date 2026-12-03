@@ -203,9 +203,8 @@ function Index() {
           <EmptyState title="Nada por aqui" action={<></>}>{query.trim().length >= 3 ? "Nenhum bicicletário com esse nome. Para ir até um endereço, aperte Enter (ou Buscar no teclado)." : "Nenhum lugar corresponde aos filtros. Tente mudar a busca ou os filtros."}</EmptyState>
         ) : (
           <>{filteringByArea && visible.length < places.length && (
-            <p className="mb-2 font-sans text-subtitle leading-subtitle text-muted-foreground">
-              Só os que aparecem no mapa.{" "}
-              <button type="button" onClick={showAll} className="min-h-11 font-semibold text-foreground underline">Ver todos os {places.length}</button>
+            <p className="mb-2 font-sans text-subtitle leading-subtitle">
+              <button type="button" onClick={showAll} className="min-h-11 font-semibold text-foreground underline">Ver todos</button>
             </p>
           )}
           {ordered.map(p => (
