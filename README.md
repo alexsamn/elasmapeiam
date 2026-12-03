@@ -120,7 +120,6 @@ O app precisa de navegador de 2023 em diante (Safari 16.4+, Chrome 111+).
 - [x] Validação humana da IA (2 rodadas)
 - [x] Teste com ciclistas (18/11/2026)
 - [x] Publicação na Vercel: [elasmapeiam.vercel.app](https://elasmapeiam.vercel.app/)
-- [ ] Abrir para a comunidade (meta: até 02/12/2026)
 - [ ] 30 ciclistas avaliando 30 bicicletários (meta: até 18/12/2026)
 
 ### Próximos passos
