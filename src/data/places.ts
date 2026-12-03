@@ -29,7 +29,18 @@ interface LugarRow {
   ultima_confirmacao: string | null;
 }
 
-const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
+/**
+ * Tempo desde a última confirmação, em meses ("Confirmado há 3 meses").
+ * Meses em vez de data exata: a data das confirmações antigas é aproximada.
+ */
+export function confirmedAgo(iso: string, now: Date = new Date()): string {
+  const days = Math.floor((now.getTime() - new Date(iso).getTime()) / 86_400_000);
+  const months = Math.floor(days / 30);
+  if (months < 1) return "Confirmado há menos de 1 mês";
+  if (months === 1) return "Confirmado há 1 mês";
+  if (months < 12) return `Confirmado há ${months} meses`;
+  return "Confirmado há mais de 1 ano";
+}
 
 /** Rótulo do tipo de vaga no card. Sem tipo informado, fica genérico. */
 export const vagaLabels = { bicicletario: "Bicicletário", estacionamento: "Estacionamento", paraciclo: "Paraciclo", sem_estrutura: "Sem estrutura" } as const;
@@ -64,7 +75,7 @@ export function rowToPlace(row: LugarRow): Place {
     criteria: confirmed,
     attention,
     confirmations: row.confirmacoes,
-    ...(row.ultima_confirmacao ? { lastConfirmed: dateFormat.format(new Date(row.ultima_confirmacao)) } : {}),
+    ...(row.ultima_confirmacao ? { lastConfirmed: confirmedAgo(row.ultima_confirmacao) } : {}),
   };
 }
 

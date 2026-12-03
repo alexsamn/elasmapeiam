@@ -44,7 +44,7 @@ function confirmationText(confirmations:number){
 }
 
 function lastConfirmedText(confirmations:number,lastConfirmed?:string){
-  if(lastConfirmed) return `Última confirmação em ${lastConfirmed}`;
+  if(lastConfirmed) return lastConfirmed;
   return confirmations<=0?"Ainda sem confirmação":null;
 }
 

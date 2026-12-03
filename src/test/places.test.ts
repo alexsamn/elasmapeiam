@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rowToPlace } from "@/data/places";
+import { confirmedAgo, rowToPlace } from "@/data/places";
 
 const base = {
   id: "1",
@@ -31,5 +31,21 @@ describe("tipo de vaga no card", () => {
     const place = rowToPlace({ ...base, tipo_vaga: "estacionamento" });
     expect(place.statusLabel).toBe("Não confirmado");
     expect(place.lastConfirmed).toBeUndefined();
+  });
+});
+
+describe("tempo desde a última confirmação", () => {
+  const now = new Date("2026-12-03T12:00:00-03:00");
+  it("mostra em meses", () => {
+    expect(confirmedAgo("2026-11-20T12:00:00-03:00", now)).toBe("Confirmado há menos de 1 mês");
+    expect(confirmedAgo("2026-10-20T12:00:00-03:00", now)).toBe("Confirmado há 1 mês");
+    expect(confirmedAgo("2026-09-03T12:00:00-03:00", now)).toBe("Confirmado há 3 meses");
+    expect(confirmedAgo("2025-10-01T12:00:00-03:00", now)).toBe("Confirmado há mais de 1 ano");
+  });
+
+  it("lugar confirmado aparece como funcionando, com o tempo em meses", () => {
+    const place = rowToPlace({ ...base, status: "funcionando", confirmacoes: 1, ultima_confirmacao: "2026-09-03T12:00:00-03:00" as never });
+    expect(place.statusLabel).toBe("Funcionando");
+    expect(place.lastConfirmed).toMatch(/^Confirmado há/);
   });
 });
