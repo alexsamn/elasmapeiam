@@ -5,7 +5,7 @@ import { START_CENTER, START_LABEL, statusForKind, placeSubtitle, distanceMeters
 import { placesInArea, type Area } from "@/lib/area";
 import { fetchPlaces } from "@/data/places";
 import { APP_DESCRIPTION, pageTitle } from "@/config/app";
-import { directionsUrl, sharePlace, type ShareablePlace } from "@/lib/place-actions";
+import { directionsUrl, whatsappShareUrl, type ShareablePlace } from "@/lib/place-actions";
 import { searchAddress, type GeoResult } from "@/lib/geocode";
 import { AvaliarForm } from "@/components/avaliar/AvaliarForm";
 import { LocateFixed } from "lucide-react";
@@ -68,13 +68,7 @@ function Index() {
   const avaliarButton = (p: Place) => <Button variant="primary" className="w-full border-0" onClick={() => setAvaliar(a => ({ lugar: p, key: (a?.key ?? 0) + 1 }))}>Contribuir</Button>;
   function notify(message: string) { setToast(previous => ({ message, key: (previous?.key ?? 0) + 1 })); }
   function routeTo(place: ShareablePlace) { window.open(directionsUrl(place), "_blank", "noopener,noreferrer"); }
-  async function share(place: ShareablePlace) {
-    try {
-      if (await sharePlace(place, navigator) === "copied") notify("Link copiado");
-    } catch {
-      notify("Não foi possível compartilhar. Tente novamente.");
-    }
-  }
+  function share(place: ShareablePlace) { window.open(whatsappShareUrl(place), "_blank", "noopener,noreferrer"); }
   const [desktop, setDesktop] = useState(false);
   useEffect(() => { const mq = window.matchMedia("(min-width: 992px)"); const on = () => setDesktop(mq.matches); on(); mq.addEventListener("change", on); return () => mq.removeEventListener("change", on); }, []);
   const cardRefs = useRef(new Map<string, HTMLDivElement>());
@@ -233,7 +227,7 @@ function Index() {
             <PlaceCard key={p.id} ref={el => { if (el) cardRefs.current.set(p.id, el); else cardRefs.current.delete(p.id); }} title={p.title} subtitle={subtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})} address={p.address} {...(p.access ? { access: p.access } : {})} {...(p.bring ? { bring: p.bring } : {})}
               criteria={p.criteria} attention={p.attention ?? []}
               confirmations={p.confirmations} {...(p.lastConfirmed ? { lastConfirmed: p.lastConfirmed } : {})}
-              onRoute={() => routeTo(p)} onShare={() => void share(p)} actions={avaliarButton(p)}
+              onRoute={() => routeTo(p)} onShare={() => share(p)} actions={avaliarButton(p)}
               expanded={p.id === selectedId} onExpandedChange={open => (open ? select(p.id) : setSelectedId(null))} />
           ))}</>
         )}
@@ -336,7 +330,7 @@ function Index() {
         ) })}>
         {selected ? (<>
           <PlaceDetails criteria={selected.criteria} attention={selected.attention ?? []} address={selected.address} {...(selected.access ? { access: selected.access } : {})} {...(selected.bring ? { bring: selected.bring } : {})} confirmations={selected.confirmations}
-            onRoute={() => routeTo(selected)} onShare={() => void share(selected)} actions={avaliarButton(selected)} />
+            onRoute={() => routeTo(selected)} onShare={() => share(selected)} actions={avaliarButton(selected)} />
           {visible.length > 1 && <h3 className="mt-4 font-sans text-title leading-body font-semibold">{filteringByArea ? "Outros nesta área" : "Outros bicicletários"}</h3>}
           {visible.filter(p => p.id !== selected.id).map(p => (
             <PlaceCard key={p.id} title={p.title} subtitle={subtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})}

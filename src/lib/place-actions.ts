@@ -26,3 +26,11 @@ export async function sharePlace(place: ShareablePlace, browser: SharingBrowser)
   await browser.clipboard.writeText(`${text}\n${url}`);
   return "copied";
 }
+/**
+ * (08/12) "Enviar" abre o WhatsApp com o lugar pronto para mandar: nome, endereço e link de rota.
+ * wa.me abre o app no celular e o WhatsApp Web no computador; a pessoa escolhe o contato ou grupo.
+ */
+export function whatsappShareUrl(place: ShareablePlace): string {
+  const text = `${place.title}\n${place.address}\n${directionsUrl(place)}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
