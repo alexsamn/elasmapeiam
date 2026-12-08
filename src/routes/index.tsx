@@ -41,7 +41,7 @@ function Index() {
   // Área do mapa que a pessoa está vendo; com um lugar aberto, a lista fica congelada na área de antes.
   const [mapArea, setMapArea] = useState<Area | null>(null);
   const [frozenArea, setFrozenArea] = useState<Area | null>(null);
-  const [fitAllKey, setFitAllKey] = useState(0);
+  const [fitAllKey] = useState(0); // "Ver todos" saiu em 08/12; o mapa ainda aceita o sinal, sem uso por enquanto.
   const [snap, setSnap] = useState<"peek" | "half" | "full">("peek");
   const [loading, setLoading] = useState(true);
   const [locating, setLocating] = useState(false);
@@ -102,7 +102,6 @@ function Index() {
   const filteringByArea = !byName && area !== null;
   const visible = useMemo(() => placesInArea(sorted, area, { byName, selectedId }), [sorted, area, byName, selectedId]);
   const ordered = useMemo(() => { const s = visible.find(p => p.id === selectedId); return s ? [s, ...visible.filter(p => p !== s)] : visible; }, [visible, selectedId]);
-  const showAll = () => setFitAllKey(k => k + 1);
 
   // Como no Google Maps: tocar no pin abre o lugar na metade da tela; tocar no mapa baixa o painel.
   function select(id: string) { if (!selectedId) setFrozenArea(mapArea); setSelectedId(id); setSnap("half"); }
@@ -207,23 +206,18 @@ function Index() {
   const label = loading ? "Carregando lugares" : loadError ? "Não conseguimos carregar os lugares"
     : filteringByArea ? (visible.length === 1 ? "1 nesta área" : `${visible.length} nesta área`)
     : places.length === 1 ? "1 lugar por aqui" : `${places.length} lugares por aqui`;
-  const showAllButton = <Button variant="secondary" onClick={showAll}>Ver todos</Button>;
   const list = (<>
         {loading ? (
           [0, 1, 2].map(i => <PlaceCard key={i} loading title="" subtitle="" onExpandedChange={() => {}} />)
         ) : loadError ? (
           <EmptyState title="Não conseguimos carregar os lugares" action={<></>}>Confira sua internet e tente de novo em instantes.</EmptyState>
         ) : ordered.length === 0 && filteringByArea && places.length > 0 ? (
-          <EmptyState title="Nenhum bicicletário nesta área" action={showAllButton}>Afaste o mapa ou veja todos os {places.length} lugares.</EmptyState>
+          <EmptyState title="Nenhum bicicletário nesta área" action={<></>}>Afaste o mapa ou busque outro endereço.</EmptyState>
         ) : ordered.length === 0 ? (
           <EmptyState title="Nada por aqui" action={<></>}>{query.trim().length >= 3 ? "Nenhum bicicletário com esse nome. Para ir até um endereço, aperte Enter (ou Buscar no teclado)." : "Nenhum lugar corresponde aos filtros. Tente mudar a busca ou os filtros."}</EmptyState>
         ) : (
-          <>{filteringByArea && visible.length < places.length && (
-            <p className="mb-2 font-sans text-subtitle leading-subtitle">
-              <button type="button" onClick={showAll} className="min-h-11 font-semibold text-foreground underline">Ver todos</button>
-            </p>
-          )}
-          {ordered.map(p => (
+          // (08/12) Sem "Ver todos": a ciclista procura o destino dela, não a lista inteira.
+          <>{ordered.map(p => (
             <PlaceCard key={p.id} ref={el => { if (el) cardRefs.current.set(p.id, el); else cardRefs.current.delete(p.id); }} title={p.title} subtitle={subtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})} address={p.address} {...(p.access ? { access: p.access } : {})} {...(p.bring ? { bring: p.bring } : {})}
               criteria={p.criteria} attention={p.attention ?? []}
               confirmations={p.confirmations} {...(p.lastConfirmed ? { lastConfirmed: p.lastConfirmed } : {})}
