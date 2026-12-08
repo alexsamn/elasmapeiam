@@ -147,11 +147,20 @@ function Index() {
   function clearPoint() { setPoint(null); }
 
   const resultRow = "flex min-h-11 w-full flex-col items-start justify-center gap-0.5 px-4 py-2 text-left font-sans hover:bg-fundo focus-visible:bg-fundo focus-visible:outline-none";
+  // (07/12) "Minha localização" fica ao lado da busca: as duas ações respondem "onde estou / para onde vou".
+  const locateButton = (
+    <Button variant="icon" aria-label="Minha localização" title="Minha localização" onClick={locate} loading={locating} className="size-11! shrink-0 bg-branco shadow-location [&_svg]:size-5">
+      <LocateFixed size={20} strokeWidth={2} aria-hidden="true" />
+    </Button>
+  );
   const searchBox = (
     <div className="flex flex-col gap-2">
-      <form role="search" onSubmit={e => { e.preventDefault(); void submitSearch(); }}>
-        <SearchBar value={query} enterKeyHint="search" onChange={e => changeQuery(e.target.value)} className="h-11!" />
-      </form>
+      <div className="flex items-center gap-2">
+        <form role="search" className="min-w-0 flex-1" onSubmit={e => { e.preventDefault(); void submitSearch(); }}>
+          <SearchBar value={query} enterKeyHint="search" onChange={e => changeQuery(e.target.value)} className="h-11!" />
+        </form>
+        {locateButton}
+      </div>
       {addr.status === "idle" && query.trim().length >= 3 && (
         // Testadora buscou "Pedroso" e não viu nada: buscar endereço só acontecia com Enter.
         <div className="overflow-hidden rounded-input border border-borda bg-branco shadow-map-chip">
@@ -233,12 +242,9 @@ function Index() {
         onSent={() => { setAvaliar(null); notify("Recebido! Sua contribuição aparece depois da revisão."); }} />}
     </Modal>
   </>);
-  // Minha localização + "Sugerir lugar" (antes era um + sem texto, que parecia "adicionar ponto").
+  // "Sugerir lugar" (antes era um + sem texto, que parecia "adicionar ponto"). A localização foi para perto da busca (07/12).
   const mapActions = (className: string, style?: CSSProperties) => (
     <div role="group" aria-label="Ações do mapa" className={`flex flex-col items-end gap-3 ${className}`} style={style}>
-      <Button variant="icon" aria-label="Minha localização" title="Minha localização" onClick={locate} loading={locating} className="size-11! bg-branco shadow-location [&_svg]:size-5">
-        <LocateFixed size={20} strokeWidth={2} aria-hidden="true" />
-      </Button>
       <Button variant="primary" onClick={openSuggest} className="h-10! gap-1.5 rounded-pill border-0 bg-rosa px-4 font-sans text-subtitle leading-subtitle text-preto shadow-fab hover:bg-accent-hover">
         <Icon name="Plus" className="size-4" />Sugerir lugar
       </Button>
@@ -249,22 +255,9 @@ function Index() {
   </>);
 
   if (desktop) {
-    // Menu compacto (rail) como no Google Maps: só ícones com rótulos pequenos.
-    const nav = [
-      { label: "Explorar", icon: "MapPin" as const, active: true },
-      { label: "Sugerir lugar", icon: "Plus" as const, onClick: openSuggest },
-    ];
-    const railItem = "flex w-16 flex-col items-center gap-1 rounded-input py-2 font-sans text-[11px] leading-subtitle font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-preto";
+    // (07/12) Sem o menu lateral (rail): "Explorar" era a única tela e "Sugerir lugar" já está no mapa.
     return (
       <div className="relative flex h-dvh w-full overflow-hidden bg-fundo text-foreground">
-        <nav aria-label="Navegação principal" className="z-30 flex w-18 shrink-0 flex-col items-center gap-2 border-r border-borda bg-branco py-3">
-          {nav.map(n => (
-            <button key={n.label} type="button" aria-current={n.active ? "page" : undefined} onClick={n.onClick} className={`${railItem} ${n.active ? "" : "hover:bg-fundo"}`}>
-              <span className={`flex h-8 w-14 items-center justify-center rounded-pill ${n.active ? "bg-fundo" : ""}`}><Icon name={n.icon} /></span>
-              {n.label}
-            </button>
-          ))}
-        </nav>
         <section aria-label={label} className="flex w-100 shrink-0 flex-col overflow-y-auto border-r border-borda bg-fundo px-4 py-6">
           <header className="mb-5 flex flex-wrap items-center justify-between gap-2"><h2 className="font-sans text-title leading-body font-semibold">{label}</h2><span className="font-sans text-subtitle leading-subtitle text-muted-foreground">{sortLabel}</span></header>
           <div className="flex flex-col gap-3 [&>*]:shrink-0">
