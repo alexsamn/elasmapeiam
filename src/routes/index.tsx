@@ -148,8 +148,12 @@ function Index() {
 
   const resultRow = "flex min-h-11 w-full flex-col items-start justify-center gap-0.5 px-4 py-2 text-left font-sans hover:bg-fundo focus-visible:bg-fundo focus-visible:outline-none";
   // (07/12) "Minha localização" fica ao lado da busca: as duas ações respondem "onde estou / para onde vou".
+  // (07/12) Sem círculo girando: o botão fica lilás no toque (buscando) e continua lilás enquanto o mapa usa a sua posição.
+  // Lilás porque não tem outro significado no mapa (verde, azul, amarelo e vermelho são status; preto é o endereço buscado; rosa é ação).
+  const usingLocation = locating || (user !== null && point === null);
   const locateButton = (
-    <Button variant="icon" aria-label="Minha localização" title="Minha localização" onClick={locate} loading={locating} className="size-11! shrink-0 bg-branco shadow-location [&_svg]:size-5">
+    <Button variant="icon" aria-label="Minha localização" title="Minha localização" aria-pressed={usingLocation} aria-busy={locating || undefined} onClick={locate}
+      className={`size-11! shrink-0 shadow-location transition-colors [&_svg]:size-5 ${usingLocation ? "bg-lilas-soft text-lilas-dot hover:bg-lilas-soft" : "bg-branco"}`}>
       <LocateFixed size={20} strokeWidth={2} aria-hidden="true" />
     </Button>
   );
@@ -230,7 +234,7 @@ function Index() {
   const map = (
     <ClientOnly fallback={mapFallback}>
       <Suspense fallback={mapFallback}>
-        <PlacesMap places={places} selectedId={selectedId} onSelect={select} center={center} searchPoint={point?.position ?? null} bottomPadding={desktop ? 0 : sheetH} topPadding={76} onAreaChange={setMapArea} fitAllKey={fitAllKey} />
+        <PlacesMap places={places} selectedId={selectedId} onSelect={select} center={center} searchPoint={point?.position ?? null} userPoint={user} bottomPadding={desktop ? 0 : sheetH} topPadding={76} onAreaChange={setMapArea} fitAllKey={fitAllKey} />
       </Suspense>
     </ClientOnly>
   );
@@ -282,7 +286,7 @@ function Index() {
     <main className="relative mx-auto h-dvh w-full max-w-md md:max-w-none overflow-hidden bg-fundo">
       <ClientOnly fallback={mapFallback}>
         <Suspense fallback={mapFallback}>
-          <PlacesMap places={places} selectedId={selectedId} onSelect={select} onMapClick={() => setSnap("peek")} center={center} searchPoint={point?.position ?? null} bottomPadding={sheetH} topPadding={76} onAreaChange={setMapArea} fitAllKey={fitAllKey} />
+          <PlacesMap places={places} selectedId={selectedId} onSelect={select} onMapClick={() => setSnap("peek")} center={center} searchPoint={point?.position ?? null} userPoint={user} bottomPadding={sheetH} topPadding={76} onAreaChange={setMapArea} fitAllKey={fitAllKey} />
         </Suspense>
       </ClientOnly>
 
