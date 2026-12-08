@@ -16,7 +16,7 @@
   --color-safe:var(--safe); --color-shop:var(--shop); --color-unconfirmed:var(--unconfirmed);
   --color-pink-soft:var(--pink-soft); --color-lilac-soft:var(--lilac-soft);
   --color-safe-soft:var(--safe-soft); --color-shop-soft:var(--shop-soft); --color-unconfirmed-soft:var(--unconfirmed-soft);
-  --color-safe-dot:var(--safe-dot); --color-shop-dot:var(--shop-dot); --color-unconfirmed-dot:var(--unconfirmed-dot);
+  --color-safe-dot:var(--safe-dot); --color-shop-dot:var(--shop-dot); --color-unconfirmed-dot:var(--unconfirmed-dot); --color-unconfirmed-text:var(--unconfirmed-text);
   --color-criteria:var(--criteria); --color-disabled:var(--disabled); --color-disabled-foreground:var(--disabled-foreground);
   --color-fundo:var(--fundo); --color-borda:var(--borda);
   --color-vermelho:var(--vermelho); --color-vermelho-forte:var(--vermelho-forte); --color-alert:var(--alert);
@@ -112,6 +112,7 @@
   --safe-dot: #3E9E74;
   --shop-dot: #4A73AD;
   --unconfirmed-dot: #C98A2E;
+  --unconfirmed-text: #8A5A12;   /* texto e ícone de "Pontos de atenção" (5,9:1 no branco) */
   --lilas-dot: #8B5BA8;
 
   /* States */
