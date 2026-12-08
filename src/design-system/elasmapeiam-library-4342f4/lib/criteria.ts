@@ -48,14 +48,20 @@ const negativeLabels:Record<string,string>={
  * Turns the stored criteria object (same shape as the AI output) into card labels.
  * Only values someone confirmed appear; "nao_informado" is never shown.
  */
-/** "ulock", "u-lock", "U lock" viram "U-lock"; o resto mantém o texto da ciclista. Sem repetidos. */
+/**
+ * (08/12) Tudo que é de travar a bike (cadeado, próprio cadeado, U-lock, trava, corrente) vira só "cadeado".
+ * Outros itens (ex.: RG) continuam como a ciclista escreveu. Sem repetidos.
+ */
+const LOCK_WORDS=/cadeado|u[\s-]?lock|\btrava|corrente/i;
 function bringList(items:unknown[]):string|undefined {
   const out:string[]=[];
   for(const raw of items){
     if(typeof raw!=="string"||!raw.trim()) continue;
-    const item=/^u[\s-]?lock$/i.test(raw.trim())?"U-lock":raw.trim();
+    const item=LOCK_WORDS.test(raw)?"cadeado":raw.trim();
     if(!out.some(x=>x.toLowerCase()===item.toLowerCase())) out.push(item);
   }
+  // Cadeado primeiro: é o item que vale para quase todo lugar.
+  out.sort((x,y)=>Number(y==="cadeado")-Number(x==="cadeado"));
   return out.length?out.join(", "):undefined;
 }
 

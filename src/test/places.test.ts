@@ -67,11 +67,12 @@ describe("como chegar e subtítulo", () => {
 describe("o que levar", () => {
   it("vira a linha Leve, fora das pílulas de critério", () => {
     const p = rowToPlace({ ...base, criterios: { o_que_levar: ["ulock"], coberto: "sim" } });
-    expect(p.bring).toBe("U-lock");
+    expect(p.bring).toBe("cadeado");
     expect(p.criteria.some(c => c.startsWith("Leve"))).toBe(false);
   });
-  it("junta grafias do U-lock e mantém outros itens", () => {
-    expect(rowToPlace({ ...base, criterios: { o_que_levar: ["cadeado", "u-lock", "U lock", "RG"] } }).bring).toBe("cadeado, U-lock, RG");
+  it("tudo de travar a bike vira só cadeado; outros itens continuam", () => {
+    expect(rowToPlace({ ...base, criterios: { o_que_levar: ["próprio cadeado", "u-lock", "U lock", "trava pro quadro"] } }).bring).toBe("cadeado");
+    expect(rowToPlace({ ...base, criterios: { o_que_levar: ["documento de identidade", "RG", "cadeado"] } }).bring).toBe("cadeado, documento de identidade, RG");
   });
   it("sem itens, não mostra a linha", () => {
     expect(rowToPlace({ ...base, criterios: { o_que_levar: [] } }).bring).toBeUndefined();

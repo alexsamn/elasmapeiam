@@ -15,6 +15,9 @@ const PlacesMap = lazy(() => import("@/components/map/PlacesMap"));
 // Filtros saíram do mapa (21/11): sem oficinas no mapa, "Oficinas" não filtrava nada. Voltam quando houver oficinas.
 const active: Filter[] = ["parking"];
 
+/** Marca, neste navegador, que o aviso sobre as informações já apareceu uma vez. */
+const RELATOS_NOTICE_KEY = "elasmapeiam:aviso-relatos-visto";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -43,6 +46,12 @@ function Index() {
   const [loading, setLoading] = useState(true);
   const [locating, setLocating] = useState(false);
   const [geoDenied, setGeoDenied] = useState(false);
+  const [showRelatosNotice, setShowRelatosNotice] = useState(false);
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(RELATOS_NOTICE_KEY)) { setShowRelatosNotice(true); localStorage.setItem(RELATOS_NOTICE_KEY, "1"); }
+    } catch { setShowRelatosNotice(true); }
+  }, []);
   const [center, setCenter] = useState({ position: START_CENTER, key: 0 });
   const [query, setQuery] = useState("");
   // Busca de endereço (Enter): resultados do Nominatim e o ponto escolhido.
@@ -254,6 +263,16 @@ function Index() {
       </Button>
     </div>
   );
+  // (08/12) Aviso "informações enviadas por ciclistas": aberto só na primeira visita (sem botão);
+  // depois fica no ⓘ ao lado do título. A marca de "já viu" fica só neste navegador, sem dado pessoal.
+  const relatosInfoButton = (
+    <button type="button" aria-label="Sobre as informações do mapa" title="Sobre as informações do mapa" aria-expanded={showRelatosNotice} aria-controls="aviso-relatos"
+      onClick={() => setShowRelatosNotice(v => !v)}
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-pill text-muted-foreground hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-preto">
+      <Icon name="Info" className="size-4" />
+    </button>
+  );
+  const relatosNotice = showRelatosNotice && <FixedNotice id="aviso-relatos" variant="info">Informações enviadas por ciclistas, com a data do último relato. Confira no local.</FixedNotice>;
   const banners = (<>
     {geoDenied && <InfoBanner title="Não conseguimos sua localização" onDismiss={() => setGeoDenied(false)}>Mostrando a região da Av. Paulista. Libere a localização no navegador para ver lugares perto de você.</InfoBanner>}
   </>);
@@ -263,9 +282,9 @@ function Index() {
     return (
       <div className="relative flex h-dvh w-full overflow-hidden bg-fundo text-foreground">
         <section aria-label={label} className="flex w-100 shrink-0 flex-col overflow-y-auto border-r border-borda bg-fundo px-4 py-6">
-          <header className="mb-5 flex flex-wrap items-center justify-between gap-2"><h2 className="font-sans text-title leading-body font-semibold">{label}</h2><span className="font-sans text-subtitle leading-subtitle text-muted-foreground">{sortLabel}</span></header>
+          <header className="mb-5 flex flex-wrap items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-1"><h2 className="font-sans text-title leading-body font-semibold">{label}</h2>{relatosInfoButton}</div><span className="font-sans text-subtitle leading-subtitle text-muted-foreground">{sortLabel}</span></header>
           <div className="flex flex-col gap-3 [&>*]:shrink-0">
-            <FixedNotice variant="privacy">Informações enviadas por ciclistas, com a data do último relato. Confira no local.</FixedNotice>
+            {relatosNotice}
             {list}
           </div>
         </section>
@@ -311,7 +330,7 @@ function Index() {
         ) } : { header: (
           // Cabeçalho compacto (21/11): título e ordem numa linha, para o painel fechado ocupar menos mapa.
           <header className="flex items-baseline justify-between gap-3">
-            <h2 className="min-w-0 truncate font-sans text-body leading-body font-semibold">{label}</h2>
+            <div className="flex min-w-0 items-center gap-1"><h2 className="min-w-0 truncate font-sans text-body leading-body font-semibold">{label}</h2>{relatosInfoButton}</div>
             <span className="shrink-0 font-sans text-chip leading-chip text-muted-foreground">{sortLabel}</span>
           </header>
         ) })}>
@@ -325,7 +344,7 @@ function Index() {
               expanded={false} onExpandedChange={open => { if (open) select(p.id); }} />
           ))}
         </>) : (<>
-          <FixedNotice variant="privacy">Informações enviadas por ciclistas, com a data do último relato. Confira no local.</FixedNotice>
+          {relatosNotice}
           {list}
         </>)}
       </BottomSheet>

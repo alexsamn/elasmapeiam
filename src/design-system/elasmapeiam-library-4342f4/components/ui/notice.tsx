@@ -15,9 +15,10 @@ export const InfoBanner=forwardRef<HTMLDivElement,InfoBannerProps>(({title,child
  </div>;
 });
 
-export interface FixedNoticeProps extends HTMLAttributes<HTMLDivElement>{variant?:"alert"|"privacy"}
+export interface FixedNoticeProps extends HTMLAttributes<HTMLDivElement>{variant?:"alert"|"privacy"|"info"}
 /** Non-dismissible report caveat or approximate-location privacy notice. */
 export const FixedNotice=forwardRef<HTMLDivElement,FixedNoticeProps>(({variant="alert",children,className,...props},ref)=>{
- const Glyph=variant==="alert"?TriangleAlert:Shield;
- return <div ref={ref} className={cn("flex items-center gap-3 rounded-input border border-borda bg-branco p-4 font-sans text-notice leading-notice text-preto",className)} {...props}><Glyph aria-hidden="true" className={cn("size-feedback-icon shrink-0",variant==="alert"?"text-vermelho-forte":"text-preto")}/><div className="min-w-0 flex-1 break-words">{children}</div></div>;
+ const Glyph=variant==="alert"?TriangleAlert:variant==="info"?Info:Shield;
+ // (08/12) "info": lilás claro = informação, no sistema de cores.
+ return <div ref={ref} className={cn("flex items-center gap-3 rounded-input border p-4 font-sans text-notice leading-notice text-preto",variant==="info"?"border-transparent bg-lilas-soft":"border-borda bg-branco",className)} {...props}><Glyph aria-hidden="true" className={cn("size-feedback-icon shrink-0",variant==="alert"?"text-vermelho-forte":"text-preto")}/><div className="min-w-0 flex-1 break-words">{children}</div></div>;
 });
