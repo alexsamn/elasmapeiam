@@ -1,11 +1,12 @@
 import {forwardRef,useId,type HTMLAttributes,type ReactNode} from "react";
 import {cn} from "../../lib/utils";
 import type {PlaceStatus} from "../../lib/cycling";
-import {findCriterion} from "../../lib/criteria";
+import {criterionIconFor,findCriterion} from "../../lib/criteria";
 import {Card} from "./card";
 import {Button} from "./button";
-import {Icon} from "./icon";
+import {Icon,iconSet,type IconName} from "./icon";
 import {StatusChip} from "./status-chip";
+import {ULockIcon} from "./ulock-icon";
 import {Skeleton} from "./feedback";
 
 export interface PlaceCardProps extends HTMLAttributes<HTMLDivElement> {
@@ -69,8 +70,8 @@ export function PlaceDetails({criteria=[],attention=[],address,access,bring,conf
   const confirmedLabels=labelsFor(criteria);
   const attentionLabels=labelsFor(attention);
   return <div className={cn("flex flex-col gap-5",className)} {...props}>
-    {bring&&<p className="flex items-center gap-1.5 font-sans text-subtitle leading-subtitle font-medium text-foreground"><Icon name="Lock" className="size-4 shrink-0"/><span className="min-w-0 break-words">Leve {bring}</span></p>}
-    {confirmedLabels.length>0&&<section><h3 className="mb-3 font-sans text-body leading-body font-semibold">Critérios confirmados</h3><ul className="flex flex-wrap gap-2">{confirmedLabels.map(label=><li key={label} className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-pill bg-fundo px-3 font-sans text-subtitle leading-subtitle font-regular"><span className="min-w-0 break-words">{label}</span></li>)}</ul></section>}
+    {bring&&<p className="flex items-center gap-1.5 font-sans text-subtitle leading-subtitle font-medium text-foreground"><ULockIcon size={16} strokeWidth={1.75} className="size-4"/><span className="min-w-0 break-words">Leve {bring}</span></p>}
+    {confirmedLabels.length>0&&<section><h3 className="mb-3 font-sans text-body leading-body font-semibold">Critérios confirmados</h3><ul className="flex flex-wrap gap-2">{confirmedLabels.map(label=>{const icon=criterionIconFor(label);return <li key={label} className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-pill bg-fundo px-3 font-sans text-subtitle leading-subtitle font-regular">{icon&&icon in iconSet&&<Icon name={icon as IconName} className="size-4 shrink-0 text-muted-foreground"/>}<span className="min-w-0 break-words">{label}</span></li>;})}</ul></section>}
     {attentionLabels.length>0&&<section><h3 className="mb-3 font-sans text-body leading-body font-semibold">Pontos de atenção</h3><ul className="flex flex-wrap gap-2">{attentionLabels.map(label=><li key={label} className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-pill border border-borda bg-branco px-3 font-sans text-subtitle leading-subtitle font-regular text-unconfirmed-text"><Icon name="TriangleAlert" className="size-4 shrink-0"/><span className="min-w-0 break-words">{label}</span></li>)}</ul></section>}
     {address&&<section><h3 className="mb-2 font-sans text-body leading-body font-semibold">Endereço</h3><p className="font-sans text-body leading-body font-regular">{address}</p></section>}
     {access&&<section><h3 className="mb-2 font-sans text-body leading-body font-semibold">Como chegar</h3><p className="font-sans text-body leading-body font-regular text-muted-foreground">{access}</p></section>}

@@ -93,3 +93,15 @@ describe("confirmação recente (menos de 1 mês)", () => {
     expect(confirmedAgo("2026-12-08T02:30:00Z", now)).toBe("Confirmado ontem");
   });
 });
+
+describe("ícones dos critérios", () => {
+  it("cada pílula tem o ícone do critério; custo usa cifrão", async () => {
+    const { criterionIconFor } = await import("@/design-system/elasmapeiam-library-4342f4/lib/criteria");
+    expect(criterionIconFor("Coberto")).toBe("Umbrella");
+    expect(criterionIconFor("Prende o quadro")).toBe("KeyRound");
+    expect(criterionIconFor("Cadastro na entrada")).toBe("IdCard");
+    expect(criterionIconFor("Gratuito")).toBe("CircleDollarSign");
+    expect(criterionIconFor("Pago: R$ 5")).toBe("CircleDollarSign");
+    expect(criterionIconFor("Algo desconhecido")).toBeUndefined();
+  });
+});

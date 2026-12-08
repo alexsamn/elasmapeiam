@@ -7,10 +7,10 @@ export const criteria = {
   parking: [
     {id:"vigiado",label:"Tem vigia",icon:"ShieldCheck"},
     {id:"camera",label:"Tem câmera",icon:"Cctv"},
-    {id:"controle_de_acesso",label:"Cadastro na entrada",icon:"User"},
+    {id:"controle_de_acesso",label:"Cadastro na entrada",icon:"IdCard"},
     {id:"coberto",label:"Coberto",icon:"Umbrella"},
     {id:"movimentado",label:"Movimentado",icon:"Users"},
-    {id:"prende_o_quadro",label:"Prende o quadro",icon:"BikeRackIcon"},
+    {id:"prende_o_quadro",label:"Prende o quadro",icon:"KeyRound"},
   ],
   shop: [
     {id:"price_explained",label:"Preço explicado antes",icon:"Receipt"},
@@ -23,6 +23,14 @@ export type Criterion = (typeof criteria)[keyof typeof criteria][number];
 export type CriterionId = Criterion["id"];
 export function findCriterion(value:string):Criterion|undefined {
   return [...criteria.parking,...criteria.shop].find(criterion=>criterion.id===value||criterion.label===value);
+}
+/**
+ * (08/12) Ícone de cada pílula do card. Custo (Gratuito / Pago) não é critério da lista, mas ganha o cifrão.
+ * "Prende o quadro" usa chave; o U-lock fica para "Leve cadeado" e o U invertido (paraciclo) para o pino.
+ */
+export function criterionIconFor(label:string):string|undefined {
+  if(/^(gratuito|pago)/i.test(label)) return "CircleDollarSign";
+  return findCriterion(label)?.icon;
 }
 /** Accept canonical IDs or existing canonical labels; omit unknown legacy criteria. */
 export function resolveCriteria(values:readonly string[]):Criterion[] {
