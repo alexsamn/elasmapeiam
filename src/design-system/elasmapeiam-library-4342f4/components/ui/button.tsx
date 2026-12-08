@@ -13,8 +13,8 @@ const buttonVariants = cva("h-control rounded-pill px-6 py-0 inline-flex shrink-
     iconTone: { rose: "", lilac: "" },
   },
   compoundVariants: [
-    { variant: "icon", iconTone: "rose", className: "bg-fundo" },
-    { variant: "icon", iconTone: "lilac", className: "bg-fundo" },
+    { variant: "icon", iconTone: "rose", className: "bg-borda hover:bg-handle" },
+    { variant: "icon", iconTone: "lilac", className: "bg-borda hover:bg-handle" },
   ],
   defaultVariants: { variant: "primary", iconTone: "rose" },
 });

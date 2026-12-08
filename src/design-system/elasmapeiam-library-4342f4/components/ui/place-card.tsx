@@ -40,10 +40,6 @@ function labelsFor(values:readonly string[]):string[]{
   return out;
 }
 
-function confirmationText(confirmations:number){
-  if(confirmations<=0) return "Ainda sem confirmações";
-  return confirmations===1?"Confirmado por 1 ciclista":`Confirmado por ${confirmations} ciclistas`;
-}
 
 /** Só aparece quando há confirmação; "Não confirmado" já está no selo de status. */
 function lastConfirmedText(_confirmations:number,lastConfirmed?:string){
@@ -65,7 +61,7 @@ export interface PlaceDetailsProps extends Omit<HTMLAttributes<HTMLDivElement>,"
 }
 
 /** Body of a place: criteria, warnings, address, confirmations and actions. Used inside PlaceCard and in the map sheet. */
-export function PlaceDetails({criteria=[],attention=[],address,access,confirmations=0,onRoute,onShare,onDetails,actions,children,className,...props}:PlaceDetailsProps){
+export function PlaceDetails({criteria=[],attention=[],address,access,confirmations:_confirmations=0,onRoute,onShare,onDetails,actions,children,className,...props}:PlaceDetailsProps){
   const confirmedLabels=labelsFor(criteria);
   const attentionLabels=labelsFor(attention);
   return <div className={cn("flex flex-col gap-5",className)} {...props}>
@@ -73,8 +69,8 @@ export function PlaceDetails({criteria=[],attention=[],address,access,confirmati
     {attentionLabels.length>0&&<section><h3 className="mb-3 font-sans text-body leading-body font-semibold">Pontos de atenção</h3><ul className="flex flex-wrap gap-2">{attentionLabels.map(label=><li key={label} className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-pill border border-borda bg-branco px-3 font-sans text-subtitle leading-subtitle font-regular"><Icon name="TriangleAlert" className="size-4 shrink-0"/><span className="min-w-0 break-words">{label}</span></li>)}</ul></section>}
     {address&&<section><h3 className="mb-2 font-sans text-body leading-body font-semibold">Endereço</h3><p className="font-sans text-body leading-body font-regular">{address}</p></section>}
     {access&&<section><h3 className="mb-2 font-sans text-body leading-body font-semibold">Como chegar</h3><p className="font-sans text-body leading-body font-regular text-muted-foreground">{access}</p></section>}
-    <div className="flex items-center gap-3">
-      <p className="min-w-0 flex-1 break-words font-sans text-subtitle leading-subtitle font-regular text-muted-foreground">{confirmationText(confirmations)}</p>
+    {/* (07/12) Sem "Confirmado por N ciclistas": o tempo da última confirmação já aparece no topo do card. */}
+    <div className="flex items-center justify-end gap-3">
       <div className="flex shrink-0 flex-nowrap gap-2"><Button variant="icon" aria-label="Rota" title="Rota" onClick={onRoute} disabled={!onRoute}><Icon name="Navigation"/></Button><Button variant="icon" iconTone="lilac" aria-label="Compartilhar" title="Compartilhar" onClick={onShare} disabled={!onShare}><Icon name="Share2"/></Button></div>
     </div>
     {children}
