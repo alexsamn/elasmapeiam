@@ -20,8 +20,8 @@
   --color-criteria:var(--criteria); --color-disabled:var(--disabled); --color-disabled-foreground:var(--disabled-foreground);
   --color-fundo:var(--fundo); --color-borda:var(--borda);
   --color-vermelho:var(--vermelho); --color-vermelho-forte:var(--vermelho-forte); --color-alert:var(--alert);
-  --color-safe-tint:var(--safe-tint); --color-lilas-soft:var(--lilas-soft); --color-lilas-bg:var(--lilas-bg);
-  --color-rosa-soft:var(--rosa-soft); --color-lilas-button:var(--lilas-button); --color-lilas-dot:var(--lilas-dot);
+  --color-safe-tint:var(--safe-tint); --color-lilas-soft:var(--lilas-soft);
+  --color-rosa-soft:var(--rosa-soft); --color-lilas-dot:var(--lilas-dot); --color-error-soft:var(--error-soft); --color-hover:var(--hover);
   --color-accent-hover:var(--accent-hover); --color-error:var(--error); --color-skeleton:var(--skeleton);
   --color-handle:var(--handle); --color-checkbox-border:var(--checkbox-border);
   --radius-card:var(--radius-large); --radius-input:var(--radius-medium); --radius-pill:var(--pill-radius);
@@ -92,7 +92,8 @@
   --vermelho: #F28B82;
   --vermelho-forte: #C8372D;
 
-  /* Semantic — never change meaning */
+  /* Semantic — one meaning per color (07/12): verde funcionando, amarelo não confirmado, azul oficina,
+     vermelho perigo/erro, rosa só Sugerir lugar, lilás você/informação, preto estrutura, cinza neutro/fechado. */
   --safe: var(--verde);          /* safe bike parking */
   --shop: var(--azul);           /* recommended repair shop */
   --unconfirmed: var(--amarelo); /* unconfirmed / pending confirmation */
@@ -105,9 +106,7 @@
   --shop-soft: #D7E5F3;          /* chip "Oficina indicada" (azul 45%) */
   --unconfirmed-soft: #FBE8CD;   /* chip "Não confirmado" (amarelo 70%) */
   --lilas-soft: #ECDBF3;         /* chip "Pendente" (lilás 45%) */
-  --lilas-bg: #EFE3F6;           /* info banner */
   --rosa-soft: #FCE0E5;          /* icon button "Rota" (rosa 40%) */
-  --lilas-button: #EEDFF5;       /* icon button "Compartilhar" (lilás 40%) */
 
   /* Chip dots (strong versions) */
   --safe-dot: #3E9E74;
@@ -119,6 +118,8 @@
   --primary-hover: #262626;
   --accent-hover: #E89AAA;
   --error: #B3261E;
+  --error-soft: #FBDCDA;         /* fundo do alerta de erro (vermelho 30%) */
+  --hover: var(--fundo);         /* hover neutro de botões (antes rosa) */
   --skeleton: #EEEEEC;
   --handle: #C9C9C5;
   --checkbox-border: #8A8A86;

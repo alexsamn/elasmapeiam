@@ -8,10 +8,10 @@ export interface InfoBannerProps extends Omit<HTMLAttributes<HTMLDivElement>,"ti
 export const InfoBanner=forwardRef<HTMLDivElement,InfoBannerProps>(({title,children,onDismiss,className,...props},ref)=>{
  const [dismissed,setDismissed]=useState(false);
  if(dismissed)return null;
- return <div ref={ref} role="status" className={cn("flex items-start gap-3 rounded-feedback bg-lilas-bg p-4 font-sans text-preto",className)} {...props}>
+ return <div ref={ref} role="status" className={cn("flex items-start gap-3 rounded-feedback bg-lilas-soft p-4 font-sans text-preto",className)} {...props}>
   <Info className="mt-1 size-5 shrink-0" aria-hidden="true"/>
   <div className="min-w-0 flex-1"><h3 className="text-body leading-body font-semibold break-words">{title}</h3><div className="mt-1 text-subtitle leading-subtitle break-words">{children}</div></div>
-  <Button variant="icon" aria-label="Fechar" title="Fechar" className="-my-3 -mr-3 h-error-circle w-error-circle bg-transparent hover:bg-lilas-soft text-preto" onClick={()=>{setDismissed(true);onDismiss?.();}}><X aria-hidden="true"/></Button>
+  <Button variant="icon" aria-label="Fechar" title="Fechar" className="-my-3 -mr-3 h-error-circle w-error-circle bg-transparent hover:bg-lilas text-preto" onClick={()=>{setDismissed(true);onDismiss?.();}}><X aria-hidden="true"/></Button>
  </div>;
 });
 

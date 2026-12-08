@@ -6,15 +6,15 @@ const buttonVariants = cva("h-control rounded-pill px-6 py-0 inline-flex shrink-
   variants: {
     variant: {
       primary: "bg-preto text-branco border border-preto hover:bg-primary-hover disabled:bg-borda disabled:border-borda",
-      secondary: "border-[1.5px] border-preto bg-branco text-preto hover:bg-rosa disabled:border-borda disabled:bg-branco",
-      icon: "w-control px-0 border border-transparent text-foreground hover:bg-rosa disabled:bg-borda [&_svg]:size-6",
+      secondary: "border-[1.5px] border-preto bg-branco text-preto hover:bg-hover disabled:border-borda disabled:bg-branco",
+      icon: "w-control px-0 border border-transparent text-foreground hover:bg-borda disabled:bg-borda [&_svg]:size-6",
       fab: "h-fab w-fab px-0 border border-transparent bg-rosa text-preto shadow-fab hover:bg-accent-hover disabled:bg-borda [&_svg]:size-6",
     },
     iconTone: { rose: "", lilac: "" },
   },
   compoundVariants: [
-    { variant: "icon", iconTone: "rose", className: "bg-rosa-soft" },
-    { variant: "icon", iconTone: "lilac", className: "bg-lilas-button" },
+    { variant: "icon", iconTone: "rose", className: "bg-fundo" },
+    { variant: "icon", iconTone: "lilac", className: "bg-fundo" },
   ],
   defaultVariants: { variant: "primary", iconTone: "rose" },
 });

@@ -42,7 +42,7 @@ function Contribuir() {
     <main className="min-h-dvh bg-fundo text-foreground">
       <div className="mx-auto flex w-full max-w-130 flex-col gap-6 px-4 py-6">
         <header className="flex items-center gap-3">
-          <Link to="/" aria-label="Voltar ao mapa" className="flex size-11 items-center justify-center rounded-pill hover:bg-rosa focus-visible:outline-2 focus-visible:outline-preto">
+          <Link to="/" aria-label="Voltar ao mapa" className="flex size-11 items-center justify-center rounded-pill hover:bg-hover focus-visible:outline-2 focus-visible:outline-preto">
             <Icon name="ArrowRight" className="rotate-180" />
           </Link>
           <h1 className="font-sans text-title leading-body font-semibold">{lugar ? lugar.title : carregando ? "Contribuir" : "Sugerir lugar"}</h1>
