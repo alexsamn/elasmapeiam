@@ -221,7 +221,7 @@ function Index() {
             </p>
           )}
           {ordered.map(p => (
-            <PlaceCard key={p.id} ref={el => { if (el) cardRefs.current.set(p.id, el); else cardRefs.current.delete(p.id); }} title={p.title} subtitle={subtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})} address={p.address} {...(p.access ? { access: p.access } : {})}
+            <PlaceCard key={p.id} ref={el => { if (el) cardRefs.current.set(p.id, el); else cardRefs.current.delete(p.id); }} title={p.title} subtitle={subtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})} address={p.address} {...(p.access ? { access: p.access } : {})} {...(p.bring ? { bring: p.bring } : {})}
               criteria={p.criteria} attention={p.attention ?? []}
               confirmations={p.confirmations} {...(p.lastConfirmed ? { lastConfirmed: p.lastConfirmed } : {})}
               onRoute={() => routeTo(p)} onShare={() => void share(p)} actions={avaliarButton(p)}
@@ -316,7 +316,7 @@ function Index() {
           </header>
         ) })}>
         {selected ? (<>
-          <PlaceDetails criteria={selected.criteria} attention={selected.attention ?? []} address={selected.address} {...(selected.access ? { access: selected.access } : {})} confirmations={selected.confirmations}
+          <PlaceDetails criteria={selected.criteria} attention={selected.attention ?? []} address={selected.address} {...(selected.access ? { access: selected.access } : {})} {...(selected.bring ? { bring: selected.bring } : {})} confirmations={selected.confirmations}
             onRoute={() => routeTo(selected)} onShare={() => void share(selected)} actions={avaliarButton(selected)} />
           {visible.length > 1 && <h3 className="mt-4 font-sans text-title leading-body font-semibold">{filteringByArea ? "Outros nesta área" : "Outros bicicletários"}</h3>}
           {visible.filter(p => p.id !== selected.id).map(p => (

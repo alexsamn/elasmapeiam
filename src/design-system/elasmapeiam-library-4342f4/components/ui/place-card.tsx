@@ -23,6 +23,8 @@ export interface PlaceCardProps extends HTMLAttributes<HTMLDivElement> {
   address?:string;
   /** Como chegar ou onde fica a vaga (texto livre). */
   access?:string;
+  /** O que levar (ex.: "U-lock"). */
+  bring?:string;
   confirmations?:number;
   /** Formatted date of the latest confirmation (ex.: "12/11"), shown under the title. */
   lastConfirmed?:string;
@@ -52,6 +54,8 @@ export interface PlaceDetailsProps extends Omit<HTMLAttributes<HTMLDivElement>,"
   address?:string;
   /** Como chegar ou onde fica a vaga (texto livre). */
   access?:string;
+  /** O que levar (ex.: "U-lock"); vira a linha "Leve ..." no topo. */
+  bring?:string;
   confirmations?:number;
   onRoute?:()=>void;
   onShare?:()=>void;
@@ -61,17 +65,20 @@ export interface PlaceDetailsProps extends Omit<HTMLAttributes<HTMLDivElement>,"
 }
 
 /** Body of a place: criteria, warnings, address, confirmations and actions. Used inside PlaceCard and in the map sheet. */
-export function PlaceDetails({criteria=[],attention=[],address,access,confirmations:_confirmations=0,onRoute,onShare,onDetails,actions,children,className,...props}:PlaceDetailsProps){
+export function PlaceDetails({criteria=[],attention=[],address,access,bring,confirmations:_confirmations=0,onRoute,onShare,onDetails,actions,children,className,...props}:PlaceDetailsProps){
   const confirmedLabels=labelsFor(criteria);
   const attentionLabels=labelsFor(attention);
   return <div className={cn("flex flex-col gap-5",className)} {...props}>
-    {confirmedLabels.length>0&&<section><h3 className="mb-3 font-sans text-body leading-body font-semibold">Critérios confirmados</h3><ul className="flex flex-wrap gap-2">{confirmedLabels.map(label=><li key={label} className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-pill bg-fundo px-3 font-sans text-subtitle leading-subtitle font-regular"><Icon name="Check" className="size-4 shrink-0"/><span className="min-w-0 break-words">{label}</span></li>)}</ul></section>}
+    {bring&&<p className="flex items-center gap-1.5 font-sans text-subtitle leading-subtitle font-medium text-foreground"><Icon name="Lock" className="size-4 shrink-0"/><span className="min-w-0 break-words">Leve {bring}</span></p>}
+    {confirmedLabels.length>0&&<section><h3 className="mb-3 font-sans text-body leading-body font-semibold">Critérios confirmados</h3><ul className="flex flex-wrap gap-2">{confirmedLabels.map(label=><li key={label} className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-pill bg-fundo px-3 font-sans text-subtitle leading-subtitle font-regular"><span className="min-w-0 break-words">{label}</span></li>)}</ul></section>}
     {attentionLabels.length>0&&<section><h3 className="mb-3 font-sans text-body leading-body font-semibold">Pontos de atenção</h3><ul className="flex flex-wrap gap-2">{attentionLabels.map(label=><li key={label} className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-pill border border-borda bg-branco px-3 font-sans text-subtitle leading-subtitle font-regular text-unconfirmed-text"><Icon name="TriangleAlert" className="size-4 shrink-0"/><span className="min-w-0 break-words">{label}</span></li>)}</ul></section>}
     {address&&<section><h3 className="mb-2 font-sans text-body leading-body font-semibold">Endereço</h3><p className="font-sans text-body leading-body font-regular">{address}</p></section>}
     {access&&<section><h3 className="mb-2 font-sans text-body leading-body font-semibold">Como chegar</h3><p className="font-sans text-body leading-body font-regular text-muted-foreground">{access}</p></section>}
     {/* (07/12) Sem "Confirmado por N ciclistas": o tempo da última confirmação já aparece no topo do card. */}
-    <div className="flex items-center justify-end gap-3">
-      <div className="flex shrink-0 flex-nowrap gap-2"><Button variant="icon" aria-label="Rota" title="Rota" onClick={onRoute} disabled={!onRoute}><Icon name="Navigation"/></Button><Button variant="icon" iconTone="lilac" aria-label="Compartilhar" title="Compartilhar" onClick={onShare} disabled={!onShare}><Icon name="Share2"/></Button></div>
+    {/* (08/12) Rota e Enviar com texto, lado a lado; Contribuir continua sendo a ação principal, abaixo. */}
+    <div className="flex gap-2">
+      <Button variant="secondary" className="h-11 flex-1 gap-2 border-0 bg-borda hover:bg-handle" onClick={onRoute} disabled={!onRoute}><Icon name="Navigation" className="size-5 shrink-0"/>Rota</Button>
+      <Button variant="secondary" className="h-11 flex-1 gap-2 border-0 bg-borda hover:bg-handle" onClick={onShare} disabled={!onShare}><Icon name="Share2" className="size-5 shrink-0"/>Enviar</Button>
     </div>
     {children}
     {actions??<Button variant="primary" className="w-full border-0" onClick={onDetails} disabled={!onDetails}>Ver detalhes</Button>}
@@ -97,7 +104,7 @@ export function PlaceSummary({title,subtitle,status="safe",statusLabel,confirmat
 }
 
 /** Controlled place card; use one expanded ID in the parent and toggleExpanded. */
-export const PlaceCard=forwardRef<HTMLDivElement,PlaceCardProps>(({title,subtitle,status="safe",statusLabel,expanded=false,onExpandedChange,criteria=[],attention=[],address,access,confirmations=0,lastConfirmed,onRoute,onShare,onDetails,loading=false,actions,children,className,onClick,...props},ref)=>{
+export const PlaceCard=forwardRef<HTMLDivElement,PlaceCardProps>(({title,subtitle,status="safe",statusLabel,expanded=false,onExpandedChange,criteria=[],attention=[],address,access,bring,confirmations=0,lastConfirmed,onRoute,onShare,onDetails,loading=false,actions,children,className,onClick,...props},ref)=>{
   const id=useId();
   const lastLine=lastConfirmedText(confirmations,lastConfirmed);
   return <Card ref={ref} variant="default" className={cn(className,"h-auto min-h-0 max-h-none min-w-0 overflow-visible break-words bg-branco border-borda p-5 sm:p-5",expanded&&!loading&&"border-2 border-lilas")} aria-busy={loading||undefined} {...props} onClick={event=>{
@@ -118,7 +125,7 @@ export const PlaceCard=forwardRef<HTMLDivElement,PlaceCardProps>(({title,subtitl
           {lastLine&&<LastConfirmedLine text={lastLine}/>}
         </span>
       </Button>
-      <PlaceDetails id={id} hidden={!expanded} className={cn("mt-5",expanded?"flex":"hidden")} criteria={criteria} attention={attention} {...(address?{address}:{})} {...(access?{access}:{})} confirmations={confirmations} {...(onRoute?{onRoute}:{})} {...(onShare?{onShare}:{})} {...(onDetails?{onDetails}:{})} actions={actions}>{children}</PlaceDetails>
+      <PlaceDetails id={id} hidden={!expanded} className={cn("mt-5",expanded?"flex":"hidden")} criteria={criteria} attention={attention} {...(address?{address}:{})} {...(access?{access}:{})} {...(bring?{bring}:{})} confirmations={confirmations} {...(onRoute?{onRoute}:{})} {...(onShare?{onShare}:{})} {...(onDetails?{onDetails}:{})} actions={actions}>{children}</PlaceDetails>
     </>}
   </Card>;
 });

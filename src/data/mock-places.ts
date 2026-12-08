@@ -19,6 +19,8 @@ export interface Place {
   confirmations: number;
   /** Como chegar ou onde fica a vaga, em texto livre (fica fora das pílulas de critério). */
   access?: string;
+  /** O que levar (ex.: "U-lock"). */
+  bring?: string;
   /** Formatted date of the latest confirmation. */
   lastConfirmed?: string;
 }

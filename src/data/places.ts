@@ -29,14 +29,24 @@ interface LugarRow {
   ultima_confirmacao: string | null;
 }
 
+/** Dia do calendário em São Paulo (AAAA-MM-DD), para "hoje" e "ontem" seguirem o relógio da ciclista. */
+const spDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d);
+
 /**
- * Tempo desde a última confirmação, em meses ("Confirmado há 3 meses").
- * Meses em vez de data exata: a data das confirmações antigas é aproximada.
+ * Tempo desde a última confirmação ("Confirmado há 2 semanas").
+ * (08/12) Abaixo de 1 mês: hoje, ontem, dias ou semanas. A partir de 1 mês continua em meses,
+ * porque a data das confirmações antigas é aproximada.
  */
 export function confirmedAgo(iso: string, now: Date = new Date()): string {
-  const days = Math.floor((now.getTime() - new Date(iso).getTime()) / 86_400_000);
+  const days = Math.round((Date.parse(spDay(now)) - Date.parse(spDay(new Date(iso)))) / 86_400_000);
+  if (days <= 0) return "Confirmado hoje";
+  if (days === 1) return "Confirmado ontem";
+  if (days < 7) return `Confirmado há ${days} dias`;
+  if (days < 30) {
+    const weeks = Math.floor(days / 7);
+    return weeks === 1 ? "Confirmado há 1 semana" : `Confirmado há ${weeks} semanas`;
+  }
   const months = Math.floor(days / 30);
-  if (months < 1) return "Confirmado há menos de 1 mês";
   if (months === 1) return "Confirmado há 1 mês";
   if (months < 12) return `Confirmado há ${months} meses`;
   return "Confirmado há mais de 1 ano";
@@ -50,7 +60,7 @@ const closedLabels = { fechado: "Fechado", quebrado: "Quebrado", nao_existe_mais
 export function rowToPlace(row: LugarRow): Place {
   const isShop = row.tipo === "oficina";
   const type = isShop ? "Oficina" : row.tipo_vaga ? vagaLabels[row.tipo_vaga] : "Vaga para bike";
-  const { confirmed, attention, access } = describeCriteria(row.criterios);
+  const { confirmed, attention, access, bring } = describeCriteria(row.criterios);
   const closed = row.status === "fechado" || row.status === "quebrado" || row.status === "nao_existe_mais";
   const working = row.status === "funcionando" && row.confirmacoes > 0;
   const kind = isShop ? "shop" : working ? "safe" : "unconfirmed";
@@ -75,6 +85,7 @@ export function rowToPlace(row: LugarRow): Place {
     criteria: confirmed,
     attention,
     ...(access ? { access } : {}),
+    ...(bring ? { bring } : {}),
     confirmations: row.confirmacoes,
     ...(row.ultima_confirmacao ? { lastConfirmed: confirmedAgo(row.ultima_confirmacao) } : {}),
   };

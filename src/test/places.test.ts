@@ -37,7 +37,6 @@ describe("tipo de vaga no card", () => {
 describe("tempo desde a última confirmação", () => {
   const now = new Date("2026-12-03T12:00:00-03:00");
   it("mostra em meses", () => {
-    expect(confirmedAgo("2026-11-20T12:00:00-03:00", now)).toBe("Confirmado há menos de 1 mês");
     expect(confirmedAgo("2026-10-20T12:00:00-03:00", now)).toBe("Confirmado há 1 mês");
     expect(confirmedAgo("2026-09-03T12:00:00-03:00", now)).toBe("Confirmado há 3 meses");
     expect(confirmedAgo("2025-10-01T12:00:00-03:00", now)).toBe("Confirmado há mais de 1 ano");
@@ -62,5 +61,34 @@ describe("como chegar e subtítulo", () => {
     const { placeSubtitle } = await import("@/data/mock-places");
     const place = rowToPlace({ ...base, tipo_vaga: "estacionamento" });
     expect(placeSubtitle(place, null)).toBe("Estacionamento");
+  });
+});
+
+describe("o que levar", () => {
+  it("vira a linha Leve, fora das pílulas de critério", () => {
+    const p = rowToPlace({ ...base, criterios: { o_que_levar: ["ulock"], coberto: "sim" } });
+    expect(p.bring).toBe("U-lock");
+    expect(p.criteria.some(c => c.startsWith("Leve"))).toBe(false);
+  });
+  it("junta grafias do U-lock e mantém outros itens", () => {
+    expect(rowToPlace({ ...base, criterios: { o_que_levar: ["cadeado", "u-lock", "U lock", "RG"] } }).bring).toBe("cadeado, U-lock, RG");
+  });
+  it("sem itens, não mostra a linha", () => {
+    expect(rowToPlace({ ...base, criterios: { o_que_levar: [] } }).bring).toBeUndefined();
+  });
+});
+
+describe("confirmação recente (menos de 1 mês)", () => {
+  const now = new Date("2026-12-08T10:00:00-03:00");
+  it("usa hoje, ontem, dias e semanas", () => {
+    expect(confirmedAgo("2026-12-08T08:00:00-03:00", now)).toBe("Confirmado hoje");
+    expect(confirmedAgo("2026-12-07T23:30:00-03:00", now)).toBe("Confirmado ontem");
+    expect(confirmedAgo("2026-12-05T12:00:00-03:00", now)).toBe("Confirmado há 3 dias");
+    expect(confirmedAgo("2026-12-01T12:00:00-03:00", now)).toBe("Confirmado há 1 semana");
+    expect(confirmedAgo("2026-11-20T12:00:00-03:00", now)).toBe("Confirmado há 2 semanas");
+  });
+  it("segue o dia de São Paulo, não o UTC", () => {
+    // 07/12 às 23h30 em SP já é 08/12 em UTC; continua sendo "ontem" para a ciclista.
+    expect(confirmedAgo("2026-12-08T02:30:00Z", now)).toBe("Confirmado ontem");
   });
 });

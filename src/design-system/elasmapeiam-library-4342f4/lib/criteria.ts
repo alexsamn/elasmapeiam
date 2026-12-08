@@ -48,7 +48,18 @@ const negativeLabels:Record<string,string>={
  * Turns the stored criteria object (same shape as the AI output) into card labels.
  * Only values someone confirmed appear; "nao_informado" is never shown.
  */
-export function describeCriteria(stored:Record<string,unknown>|null|undefined):{confirmed:string[];attention:string[];access?:string} {
+/** "ulock", "u-lock", "U lock" viram "U-lock"; o resto mantém o texto da ciclista. Sem repetidos. */
+function bringList(items:unknown[]):string|undefined {
+  const out:string[]=[];
+  for(const raw of items){
+    if(typeof raw!=="string"||!raw.trim()) continue;
+    const item=/^u[\s-]?lock$/i.test(raw.trim())?"U-lock":raw.trim();
+    if(!out.some(x=>x.toLowerCase()===item.toLowerCase())) out.push(item);
+  }
+  return out.length?out.join(", "):undefined;
+}
+
+export function describeCriteria(stored:Record<string,unknown>|null|undefined):{confirmed:string[];attention:string[];access?:string;bring?:string} {
   const c=stored??{};
   const confirmed:string[]=[];
   const attention:string[]=[];
@@ -58,9 +69,10 @@ export function describeCriteria(stored:Record<string,unknown>|null|undefined):{
   }
   if(c["custo"]==="gratuito") confirmed.push("Gratuito");
   if(c["custo"]==="pago") confirmed.push(typeof c["valor"]==="string"&&c["valor"]?`Pago: ${c["valor"]}`:"Pago");
-  if(Array.isArray(c["o_que_levar"])&&c["o_que_levar"].length) confirmed.push(`Leve: ${c["o_que_levar"].join(", ")}`);
+  // (08/12) O que levar sai das pílulas de critério: vira a linha "Leve ..." no topo do card.
+  const bring=Array.isArray(c["o_que_levar"])?bringList(c["o_que_levar"]):undefined;
   if(c["costuma_lotar"]==="sim") attention.push(typeof c["horarios_de_lotacao"]==="string"&&c["horarios_de_lotacao"]?`Costuma lotar: ${c["horarios_de_lotacao"]}`:"Costuma lotar");
   // Dica de acesso é texto longo: vai para a seção "Como chegar", não para as pílulas.
   const access=typeof c["dica_de_acesso"]==="string"&&c["dica_de_acesso"].trim()?c["dica_de_acesso"].trim():undefined;
-  return access?{confirmed,attention,access}:{confirmed,attention};
+  return {confirmed,attention,...(access?{access}:{}),...(bring?{bring}:{})};
 }
