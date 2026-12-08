@@ -7,10 +7,10 @@ import { createMapMarkerIcon, createMapClusterIcon } from "@/design-system/elasm
 import { markerKindFor, type MockPlace } from "@/data/mock-places";
 import type { Area } from "@/lib/area";
 
-export interface PlacesMapProps { places:MockPlace[]; selectedId:string|null; onSelect:(id:string)=>void; /** Toque numa área vazia do mapa. */ onMapClick?:()=>void; center:{position:[number,number];key:number}; /** Endereço buscado pela pessoa (ponto preto). */ searchPoint?:[number,number]|null; onReady?:()=>void; bottomPadding:number; /** Altura ocupada pela busca e filtros no topo. */ topPadding?:number; /** Área visível (descontando busca e painel), avisada quando o mapa para de se mexer. */ onAreaChange?:(area:Area)=>void; /** Mudar este número enquadra todos os lugares ("Ver todos"). */ fitAllKey?:number }
+export interface PlacesMapProps { places:MockPlace[]; selectedId:string|null; onSelect:(id:string)=>void; /** Toque numa área vazia do mapa. */ onMapClick?:()=>void; center:{position:[number,number];key:number}; /** Endereço buscado pela pessoa (ponto preto). */ searchPoint?:[number,number]|null; /** Posição da pessoa ("Minha localização"), ponto lilás. */ userPoint?:[number,number]|null; onReady?:()=>void; bottomPadding:number; /** Altura ocupada pela busca e filtros no topo. */ topPadding?:number; /** Área visível (descontando busca e painel), avisada quando o mapa para de se mexer. */ onAreaChange?:(area:Area)=>void; /** Mudar este número enquadra todos os lugares ("Ver todos"). */ fitAllKey?:number }
 
 /** Browser-only Leaflet map; load with React.lazy behind ClientOnly. */
-export default function PlacesMap({places,selectedId,onSelect,onMapClick,center,searchPoint=null,onReady,bottomPadding,topPadding=0,onAreaChange,fitAllKey=0}:PlacesMapProps){
+export default function PlacesMap({places,selectedId,onSelect,onMapClick,center,searchPoint=null,userPoint=null,onReady,bottomPadding,topPadding=0,onAreaChange,fitAllKey=0}:PlacesMapProps){
   const el=useRef<HTMLDivElement>(null);
   const map=useRef<L.Map|null>(null);
   const cluster=useRef<L.MarkerClusterGroup|null>(null);
@@ -19,6 +19,7 @@ export default function PlacesMap({places,selectedId,onSelect,onMapClick,center,
   const first=useRef(true);
   const fitKey=useRef(center.key);
   const pointLayer=useRef<L.CircleMarker|null>(null);
+  const userLayer=useRef<L.LayerGroup|null>(null);
   const selectRef=useRef(onSelect); selectRef.current=onSelect;
   const mapClickRef=useRef(onMapClick); mapClickRef.current=onMapClick;
   const areaRef=useRef(onAreaChange); areaRef.current=onAreaChange;
@@ -84,5 +85,13 @@ export default function PlacesMap({places,selectedId,onSelect,onMapClick,center,
   useEffect(()=>{ const m=map.current; if(!m) return; pointLayer.current?.remove(); pointLayer.current=null;
     if(searchPoint) pointLayer.current=L.circleMarker(searchPoint,{radius:8,color:"#ffffff",weight:3,fillColor:"#111111",fillOpacity:1,interactive:false}).addTo(m);
   },[searchPoint?.[0],searchPoint?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ponto da pessoa: bolinha lilás (lilas-dot) com borda branca e halo claro, na mesma cor do botão ativo.
+  useEffect(()=>{ const m=map.current; if(!m) return; userLayer.current?.remove(); userLayer.current=null; if(!userPoint) return;
+    const dot=getComputedStyle(document.documentElement).getPropertyValue("--lilas-dot").trim()||"#8B5BA8";
+    userLayer.current=L.layerGroup([
+      L.circleMarker(userPoint,{radius:18,stroke:false,fillColor:dot,fillOpacity:0.18,interactive:false}),
+      L.circleMarker(userPoint,{radius:8,color:"#ffffff",weight:3,fillColor:dot,fillOpacity:1,interactive:false}),
+    ]).addTo(m);
+  },[userPoint?.[0],userPoint?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div ref={el} className="absolute inset-0 z-0" aria-label="Mapa de lugares" />;
 }
