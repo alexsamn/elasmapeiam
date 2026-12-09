@@ -112,11 +112,15 @@ export function PlaceSummary({title,subtitle,status="safe",statusLabel,confirmat
   const lastLine=lastConfirmedText(confirmations,lastConfirmed);
   // Só o título divide a linha com o status; subtítulo e confirmação usam a largura toda.
   return <div className={cn("min-w-0",className)}>
-    {/* (09/12) Dentro do painel do celular, ao rolar, fica só a linha do nome: subtítulo e confirmação somem. */}
-    <div className="flex items-start gap-3 group-data-[scrolled=true]/sheet:items-center"><h2 className="min-w-0 flex-1 break-words font-sans text-title leading-body font-semibold group-data-[scrolled=true]/sheet:truncate">{title}</h2><div className="flex shrink-0 items-center gap-2"><StatusChip variant={status}>{statusLabel}</StatusChip>{actions}</div></div>
-    <div className="group-data-[scrolled=true]/sheet:hidden">
-      <p className="mt-1 font-sans text-subtitle leading-subtitle font-regular text-muted-foreground">{subtitle}</p>
-      {lastLine&&<LastConfirmedLine text={lastLine}/>}
+    {/* (09/12) Dentro do painel do celular, ao rolar, subtítulo e confirmação recolhem com transição suave
+        (altura + opacidade, 200ms, ease-out forte). O nome nunca é cortado: continua quebrando em linhas.
+        Com "reduzir movimento" ligado no sistema, só a opacidade muda; a altura troca sem animação. */}
+    <div className="flex items-start gap-3"><h2 className="min-w-0 flex-1 break-words font-sans text-title leading-body font-semibold">{title}</h2><div className="flex shrink-0 items-center gap-2"><StatusChip variant={status}>{statusLabel}</StatusChip>{actions}</div></div>
+    <div className="grid grid-rows-[1fr] opacity-100 transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-[opacity] group-data-[scrolled=true]/sheet:grid-rows-[0fr] group-data-[scrolled=true]/sheet:opacity-0">
+      <div className="min-h-0 overflow-hidden">
+        <p className="mt-1 font-sans text-subtitle leading-subtitle font-regular text-muted-foreground">{subtitle}</p>
+        {lastLine&&<LastConfirmedLine text={lastLine}/>}
+      </div>
     </div>
   </div>;
 }
