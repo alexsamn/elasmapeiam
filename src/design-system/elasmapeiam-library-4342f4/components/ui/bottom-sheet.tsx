@@ -78,7 +78,7 @@ export const BottomSheet=forwardRef<HTMLDivElement,BottomSheetProps>(({snap="pee
     className={cn("sheet bg-fundo text-foreground flex flex-col overflow-hidden",className)}
     style={{...style,height,touchAction:snap==="peek"?"none":"auto"}}
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{drag.current=null;setDragH(null);}} {...props}>
-    <div ref={top} className="shrink-0 px-4 pb-4 pt-[calc(var(--spacing-5)/2)] touch-none select-none">
+    <div ref={top} className="shrink-0 px-4 pb-3 pt-[calc(var(--spacing-5)/2)] touch-none select-none">
       <div className="mb-2 flex justify-center">{onSnapChange?<Button variant="secondary" aria-label="Alterar altura do painel" title="Alterar altura do painel" onClick={cycle} onKeyDown={event=>{if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();onSnapChange(SNAPS[Math.max(0,Math.min(2,SNAPS.indexOf(snap)+(event.key==="ArrowUp"?1:-1)))]);}}} className="h-8 w-16 rounded-input border-0 bg-transparent px-0 hover:bg-transparent"><span className="sheet-handle rounded-pill bg-handle"/></Button>:<span aria-hidden="true" className="sheet-handle rounded-pill bg-handle"/>}</div>
       {header??<header className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-sans text-title leading-body font-semibold">{label}</h2><span className="font-sans text-subtitle leading-subtitle text-muted-foreground">{sortLabel}</span></header>}
     </div>

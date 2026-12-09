@@ -81,7 +81,7 @@ export function PlaceDetails({criteria=[],attention=[],address,access,bring,hour
     </div>}
     {/* (09/12) Pontos de atenção antes dos critérios: o que pesa contra aparece primeiro. */}
     {attentionLabels.length>0&&<section><h3 className="mb-3 font-sans text-body leading-body font-semibold">Pontos de atenção</h3><ul className="flex flex-wrap gap-2">{attentionLabels.map(label=><li key={label} className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-pill border border-borda bg-branco px-3 font-sans text-subtitle leading-subtitle font-regular text-unconfirmed-text"><Icon name="TriangleAlert" className="size-4 shrink-0"/><span className="min-w-0 break-words">{label}</span></li>)}</ul></section>}
-    {confirmedLabels.length>0&&<section><h3 className="mb-3 font-sans text-body leading-body font-semibold">Critérios confirmados</h3><ul className="flex flex-wrap gap-2">{confirmedLabels.map(label=>{const icon=criterionIconFor(label);return <li key={label} className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-pill bg-fundo px-3 font-sans text-subtitle leading-subtitle font-regular">{icon&&icon in iconSet&&<Icon name={icon as IconName} className="size-4 shrink-0 text-muted-foreground"/>}<span className="min-w-0 break-words">{label}</span></li>;})}</ul></section>}
+    {confirmedLabels.length>0&&<section><h3 className="mb-3 font-sans text-body leading-body font-semibold">Critérios confirmados</h3><ul className="flex flex-wrap gap-2">{confirmedLabels.map(label=>{const icon=criterionIconFor(label);return <li key={label} className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-pill bg-borda px-3 font-sans text-subtitle leading-subtitle font-regular">{icon&&icon in iconSet&&<Icon name={icon as IconName} className="size-4 shrink-0 text-muted-foreground"/>}<span className="min-w-0 break-words">{label}</span></li>;})}</ul></section>}
     {address&&<section><h3 className="mb-2 font-sans text-body leading-body font-semibold">Endereço</h3><p className="font-sans text-body leading-body font-regular">{address}</p></section>}
     {access&&<section><h3 className="mb-2 font-sans text-body leading-body font-semibold">Como chegar</h3><p className="font-sans text-body leading-body font-regular text-muted-foreground">{access}</p></section>}
     {/* (07/12) Sem "Confirmado por N ciclistas": o tempo da última confirmação já aparece no topo do card. */}
@@ -97,7 +97,7 @@ export function PlaceDetails({criteria=[],attention=[],address,access,bring,hour
 
 /** Linha da última confirmação: ícone de relógio + texto curto, numa linha só, em tom secundário. */
 function LastConfirmedLine({text}:{text:string}){
-  return <span className="mt-2 flex min-w-0 items-center gap-1.5 font-sans text-subtitle leading-subtitle font-regular text-muted-foreground"><Icon name="Clock" className="size-4 shrink-0"/><span className="min-w-0 truncate">{text}</span></span>;
+  return <span className="mt-1 flex min-w-0 items-center gap-1.5 font-sans text-subtitle leading-subtitle font-regular text-muted-foreground"><Icon name="Clock" className="size-4 shrink-0"/><span className="min-w-0 truncate">{text}</span></span>;
 }
 
 export interface PlaceSummaryProps { title:string; subtitle:string; status?:PlaceStatus; statusLabel?:string; confirmations?:number; lastConfirmed?:string; className?:string; actions?:ReactNode }
@@ -135,7 +135,7 @@ export const PlaceCard=forwardRef<HTMLDivElement,PlaceCardProps>(({title,subtitl
           {lastLine&&<LastConfirmedLine text={lastLine}/>}
         </span>
       </Button>
-      <PlaceDetails id={id} hidden={!expanded} className={cn("mt-5",expanded?"flex":"hidden")} criteria={criteria} attention={attention} {...(address?{address}:{})} {...(access?{access}:{})} {...(bring?{bring}:{})} {...(hours?{hours}:{})} confirmations={confirmations} {...(onRoute?{onRoute}:{})} {...(onShare?{onShare}:{})} {...(onDetails?{onDetails}:{})} actions={actions}>{children}</PlaceDetails>
+      <PlaceDetails id={id} hidden={!expanded} className={cn("mt-4",expanded?"flex":"hidden")} criteria={criteria} attention={attention} {...(address?{address}:{})} {...(access?{access}:{})} {...(bring?{bring}:{})} {...(hours?{hours}:{})} confirmations={confirmations} {...(onRoute?{onRoute}:{})} {...(onShare?{onShare}:{})} {...(onDetails?{onDetails}:{})} actions={actions}>{children}</PlaceDetails>
     </>}
   </Card>;
 });
