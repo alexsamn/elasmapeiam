@@ -1,11 +1,10 @@
 import {forwardRef,useId,type HTMLAttributes,type ReactNode} from "react";
 import {cn} from "../../lib/utils";
-import type {PlaceStatus} from "../../lib/cycling";
+import {statusStyles,type PlaceStatus} from "../../lib/cycling";
 import {criterionIconFor,findCriterion} from "../../lib/criteria";
 import {Card} from "./card";
 import {Button} from "./button";
 import {Icon,iconSet,type IconName} from "./icon";
-import {StatusChip} from "./status-chip";
 import {ULockIcon} from "./ulock-icon";
 import {Skeleton} from "./feedback";
 
@@ -100,30 +99,37 @@ export function PlaceDetails({criteria=[],attention=[],address,access,bring,hour
   </div>;
 }
 
-/** Linha da última confirmação: ícone de relógio + texto curto, numa linha só, em tom secundário. */
-function LastConfirmedLine({text}:{text:string}){
-  return <span className="mt-1 flex min-w-0 items-center gap-1.5 font-sans text-subtitle leading-subtitle font-regular text-muted-foreground"><Icon name="Clock" className="size-4 shrink-0"/><span className="min-w-0 truncate">{text}</span></span>;
+/** Cor do texto de cada status: verde funcionando, âmbar não confirmado, cinza fechado. */
+const statusTextColor:Record<PlaceStatus,string>={safe:"text-safe-text",unconfirmed:"text-unconfirmed-text",closed:"text-muted-foreground",shop:"text-foreground",alert:"text-error"};
+
+/**
+ * (09/12) Linha do status, inspirada na hierarquia "Aberto · Fecha 22:00": status em texto colorido + há quanto tempo.
+ * Funcionando → "confirmado há…"; fechado/quebrado → "informado há…"; não confirmado → só o status (não há data).
+ */
+export function StatusLine({status="safe",statusLabel,lastConfirmed,className}:{status?:PlaceStatus;statusLabel?:string;lastConfirmed?:string;className?:string}){
+  const label=statusLabel??statusStyles[status].label;
+  const when=status==="unconfirmed"||!lastConfirmed?null:status==="closed"?lastConfirmed.replace(/^Confirmado/,"informado"):lastConfirmed.replace(/^Confirmado/,"confirmado");
+  return <span className={cn("block font-sans text-subtitle leading-subtitle",className)}><span className={cn("font-semibold",statusTextColor[status])}>{label}</span>{when&&<span className="font-regular text-muted-foreground"> · {when}</span>}</span>;
 }
 
 export interface PlaceSummaryProps { title:string; subtitle:string; status?:PlaceStatus; statusLabel?:string; confirmations?:number; lastConfirmed?:string; className?:string; actions?:ReactNode;
   /** (09/12) false = só a linha do nome (para o cabeçalho fixo do painel); tipo e confirmação vão em PlaceMeta, que rola com o conteúdo. */
   showMeta?:boolean }
 
-/** Tipo de vaga e última confirmação. No painel do celular fica no começo do conteúdo e rola junto, sem animação nem salto. */
-export function PlaceMeta({subtitle,confirmations=0,lastConfirmed,className}:{subtitle:string;confirmations?:number;lastConfirmed?:string;className?:string}){
-  const lastLine=lastConfirmedText(confirmations,lastConfirmed);
+/** Tipo de vaga e linha de status. No painel do celular fica no começo do conteúdo e rola junto, sem animação nem salto. */
+export function PlaceMeta({subtitle,status="safe",statusLabel,confirmations=0,lastConfirmed,className}:{subtitle:string;status?:PlaceStatus;statusLabel?:string;confirmations?:number;lastConfirmed?:string;className?:string}){
+  const last=lastConfirmedText(confirmations,lastConfirmed)??undefined;
   return <div className={cn("min-w-0",className)}>
     <p className="font-sans text-subtitle leading-subtitle font-regular text-muted-foreground">{subtitle}</p>
-    {lastLine&&<LastConfirmedLine text={lastLine}/>}
+    <StatusLine status={status} {...(statusLabel?{statusLabel}:{})} {...(last?{lastConfirmed:last}:{})}/>
   </div>;
 }
 
-/** Title, status and last confirmation of a place, for headers outside the card. */
+/** Nome do lugar (20px) e, se showMeta, tipo e status. O X (actions) fica alinhado à primeira linha do nome. */
 export function PlaceSummary({title,subtitle,status="safe",statusLabel,confirmations=0,lastConfirmed,className,actions,showMeta=true}:PlaceSummaryProps){
-  // Só o título divide a linha com o status; subtítulo e confirmação usam a largura toda. O nome nunca é cortado.
   return <div className={cn("min-w-0",className)}>
-    <div className="flex items-start gap-3"><h2 className="min-w-0 flex-1 break-words font-sans text-title leading-body font-semibold">{title}</h2><div className="flex shrink-0 items-center gap-2"><StatusChip variant={status}>{statusLabel}</StatusChip>{actions}</div></div>
-    {showMeta&&<PlaceMeta className="mt-1" subtitle={subtitle} confirmations={confirmations} {...(lastConfirmed?{lastConfirmed}:{})}/>}
+    <div className="flex items-start gap-3"><h2 className="min-w-0 flex-1 break-words font-sans text-place leading-place font-semibold">{title}</h2>{actions&&<div className="-mt-[3px] flex shrink-0 items-center">{actions}</div>}</div>
+    {showMeta&&<PlaceMeta className="mt-1" subtitle={subtitle} status={status} {...(statusLabel?{statusLabel}:{})} confirmations={confirmations} {...(lastConfirmed?{lastConfirmed}:{})}/>}
   </div>;
 }
 
@@ -141,12 +147,12 @@ export const PlaceCard=forwardRef<HTMLDivElement,PlaceCardProps>(({title,subtitl
       <div className="min-w-0 flex-1 space-y-2"><Skeleton variant="line" className="w-place-skeleton-title max-w-full h-place-skeleton-title"/><Skeleton variant="line" className="w-place-skeleton-subtitle max-w-full h-place-skeleton-subtitle"/></div>
       <Skeleton className="w-place-skeleton-chip h-7 shrink-0 rounded-pill"/>
     </div>:<>
-      {/* Só o título divide a linha com o status; subtítulo e confirmação usam a largura toda do card. */}
+      {/* (09/12) Nome com a largura toda; embaixo, tipo de vaga e a linha de status (sem selo). */}
       <Button variant="secondary" aria-expanded={expanded} aria-controls={id} onClick={()=>onExpandedChange(!expanded)} className="h-auto! min-h-11 w-full min-w-0 items-start justify-start whitespace-normal rounded-input border-0 bg-transparent p-0 text-left text-foreground hover:bg-transparent">
         <span className="block w-full min-w-0">
-          <span className="flex items-start gap-3"><span className="min-w-0 flex-1 break-words font-sans text-title leading-body font-semibold">{title}</span><StatusChip variant={status} className="shrink-0">{statusLabel}</StatusChip></span>
+          <span className="block min-w-0 break-words font-sans text-place leading-place font-semibold">{title}</span>
           <span className="mt-1 block font-sans text-subtitle leading-subtitle font-regular text-muted-foreground">{subtitle}</span>
-          {lastLine&&<LastConfirmedLine text={lastLine}/>}
+          <StatusLine status={status} {...(statusLabel?{statusLabel}:{})} {...(lastLine?{lastConfirmed:lastLine}:{})}/>
         </span>
       </Button>
       <PlaceDetails id={id} hidden={!expanded} className={cn("mt-4",expanded?"flex":"hidden")} criteria={criteria} attention={attention} {...(address?{address}:{})} {...(access?{access}:{})} {...(bring?{bring}:{})} {...(hours?{hours}:{})} confirmations={confirmations} {...(onRoute?{onRoute}:{})} {...(onShare?{onShare}:{})} {...(onDetails?{onDetails}:{})} actions={actions}>{children}</PlaceDetails>

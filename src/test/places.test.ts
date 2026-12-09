@@ -123,3 +123,15 @@ describe("o que levar: documento com um nome só (09/12)", () => {
     expect(describeCriteria({ o_que_levar: ["u-lock", "CNH"] }).bring).toBe("cadeado, documento com foto");
   });
 });
+
+describe("linha de status do card (09/12)", () => {
+  it("funcionando mostra há quanto tempo; não confirmado só o status; fechado diz 'informado'", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createElement } = await import("react");
+    const { StatusLine } = await import("@/design-system/elasmapeiam-library-4342f4/components/ui/place-card");
+    const html = (p: Record<string, unknown>) => renderToStaticMarkup(createElement(StatusLine, p)).replace(/<[^>]+>/g, "");
+    expect(html({ status: "safe", statusLabel: "Funcionando", lastConfirmed: "Confirmado há 3 meses" })).toBe("Funcionando · confirmado há 3 meses");
+    expect(html({ status: "unconfirmed", statusLabel: "Não confirmado", lastConfirmed: "Confirmado há 3 meses" })).toBe("Não confirmado");
+    expect(html({ status: "closed", statusLabel: "Fechado", lastConfirmed: "Confirmado há 2 dias" })).toBe("Fechado · informado há 2 dias");
+  });
+});

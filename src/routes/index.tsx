@@ -114,6 +114,8 @@ function Index() {
   // Como no Google Maps: tocar no pin abre o lugar na metade da tela; tocar no mapa baixa o painel.
   function select(id: string) { if (!selectedId) setFrozenArea(mapArea); setSelectedId(id); setSnap("half"); }
   function closePlace() { setSelectedId(null); setSnap("peek"); }
+  // (09/12) X pequeno no canto do painel: círculo de 32px, área de toque de 44px.
+  const closeButton = <Button variant="icon" aria-label="Fechar e voltar à lista" title="Fechar" onClick={closePlace} className="relative size-8! bg-borda hover:bg-handle [&_svg]:size-4! after:absolute after:-inset-1.5 after:content-['']"><Icon name="X" /></Button>;
   const selected = !desktop && selectedId ? places.find(p => p.id === selectedId) ?? null : null;
 
   function locate() {
@@ -322,7 +324,7 @@ function Index() {
         {...(selected ? { header: (
           <PlaceSummary title={selected.title} subtitle={subtitleFor(selected)} status={selected.status ?? statusForKind[selected.kind]} {...(selected.statusLabel ? { statusLabel: selected.statusLabel } : {})}
             confirmations={selected.confirmations} {...(selected.lastConfirmed ? { lastConfirmed: selected.lastConfirmed } : {})} showMeta={false}
-            actions={<Button variant="icon" aria-label="Fechar e voltar à lista" title="Fechar" onClick={closePlace}><Icon name="X" /></Button>} />
+            actions={closeButton} />
         ) } : { header: (
           // Cabeçalho compacto (21/11): título e ordem numa linha, para o painel fechado ocupar menos mapa.
           <header className="flex items-baseline justify-between gap-3">
@@ -332,7 +334,7 @@ function Index() {
         ) })}>
         {selected ? (<>
           {/* (09/12) Só o nome fica fixo; tipo e confirmação rolam com o conteúdo, como numa página. */}
-          <PlaceMeta subtitle={subtitleFor(selected)} confirmations={selected.confirmations} {...(selected.lastConfirmed ? { lastConfirmed: selected.lastConfirmed } : {})} />
+          <PlaceMeta subtitle={subtitleFor(selected)} status={selected.status ?? statusForKind[selected.kind]} {...(selected.statusLabel ? { statusLabel: selected.statusLabel } : {})} confirmations={selected.confirmations} {...(selected.lastConfirmed ? { lastConfirmed: selected.lastConfirmed } : {})} />
           <PlaceDetails criteria={selected.criteria} attention={selected.attention ?? []} address={selected.address} {...(selected.access ? { access: selected.access } : {})} {...(selected.bring ? { bring: selected.bring } : {})} {...(selected.hours ? { hours: selected.hours } : {})} confirmations={selected.confirmations}
             onRoute={() => routeTo(selected)} onShare={() => share(selected)} actions={avaliarButton(selected)} />
           {visible.length > 1 && <h3 className="mt-4 font-sans text-title leading-body font-semibold">{filteringByArea ? "Outros nesta área" : "Outros bicicletários"}</h3>}

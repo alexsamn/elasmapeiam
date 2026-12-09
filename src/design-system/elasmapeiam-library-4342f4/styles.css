@@ -16,7 +16,7 @@
   --color-safe:var(--safe); --color-shop:var(--shop); --color-unconfirmed:var(--unconfirmed);
   --color-pink-soft:var(--pink-soft); --color-lilac-soft:var(--lilac-soft);
   --color-safe-soft:var(--safe-soft); --color-shop-soft:var(--shop-soft); --color-unconfirmed-soft:var(--unconfirmed-soft);
-  --color-safe-dot:var(--safe-dot); --color-shop-dot:var(--shop-dot); --color-unconfirmed-dot:var(--unconfirmed-dot); --color-unconfirmed-text:var(--unconfirmed-text);
+  --color-safe-dot:var(--safe-dot); --color-shop-dot:var(--shop-dot); --color-unconfirmed-dot:var(--unconfirmed-dot); --color-unconfirmed-text:var(--unconfirmed-text); --color-safe-text:var(--safe-text);
   --color-criteria:var(--criteria); --color-disabled:var(--disabled); --color-disabled-foreground:var(--disabled-foreground);
   --color-fundo:var(--fundo); --color-borda:var(--borda);
   --color-vermelho:var(--vermelho); --color-vermelho-forte:var(--vermelho-forte); --color-alert:var(--alert);
@@ -49,6 +49,7 @@
   --leading-subtitle:20px;
   --text-body:16px;
   --leading-body:24px;
+  --text-place:20px; --leading-place:26px; /* (09/12) nome do lugar no card e no painel */
   --text-title:18px;
   --text-h1:24px;
   --leading-h1:30px;
@@ -113,6 +114,7 @@
   --shop-dot: #4A73AD;
   --unconfirmed-dot: #C98A2E;
   --unconfirmed-text: #8A5A12;   /* texto e ícone de "Pontos de atenção" (5,9:1 no branco) */
+  --safe-text: #24704F;          /* (09/12) texto "Funcionando" no card (5,5:1 no fundo) */
   --lilas-dot: #8B5BA8;
 
   /* States */
