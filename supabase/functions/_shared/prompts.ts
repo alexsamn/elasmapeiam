@@ -15,6 +15,12 @@
 //    manter as palavras do relato em o_que_levar (caso 6).
 // 5. Planos e rotina de alguém (horário, destino) contam como dado pessoal;
 //    fora isso, o texto limpo não é reescrito (caso 18).
+//
+// v3, 08/12/2026, na moderação dos relatos de lançamento: a v2 só listava
+// prende_o_quadro como "sim | nao | nao_informado", sem dizer o que é, e a IA
+// marcou "sim" num relato que não falava do suporte (Anhembi). A regra 13
+// define o critério com as palavras da pesquisa ("pendurar pela roda" estraga
+// o aro). Única mudança em relação à v2.
 
 export const PROMPT_V1 = `Você é o organizador de informações do ElasMapeiam, um mapa colaborativo de bicicletários feito por e para ciclistas de São Paulo.
 
@@ -97,7 +103,12 @@ FORMATO DE SAÍDA
   "motivo_revisao": "texto ou null"
 }`;
 
-export const PROMPTS: Record<string, string> = { v1: PROMPT_V1, v2: PROMPT_V2 };
+export const PROMPT_V3 = PROMPT_V2.replace(
+  "\n\nFORMATO DE SAÍDA",
+  `\n13. prende_o_quadro: diz se o suporte deixa passar o cadeado pelo quadro da bike (o corpo da bike, não a roda) e prender numa estrutura fixa. Use "sim" só quando o relato disser isso (ex.: "dá pra passar o U-lock no quadro", "paraciclo em U invertido"). Use "nao" quando o relato disser que só prende a roda (ex.: "pendura pela roda", "canaleta onde só entra a roda", "só dá pra prender a roda"). "Tem bicicletário", "tem paraciclo" ou "é seguro" sozinhos não bastam: use "nao_informado".\n\nFORMATO DE SAÍDA`,
+);
+
+export const PROMPTS: Record<string, string> = { v1: PROMPT_V1, v2: PROMPT_V2, v3: PROMPT_V3 };
 
 const SIM_NAO = ["sim", "nao", "nao_informado"];
 const ENUMS: Record<string, string[]> = {
