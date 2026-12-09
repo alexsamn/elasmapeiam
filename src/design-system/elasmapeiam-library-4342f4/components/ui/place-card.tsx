@@ -112,9 +112,12 @@ export function PlaceSummary({title,subtitle,status="safe",statusLabel,confirmat
   const lastLine=lastConfirmedText(confirmations,lastConfirmed);
   // Só o título divide a linha com o status; subtítulo e confirmação usam a largura toda.
   return <div className={cn("min-w-0",className)}>
-    <div className="flex items-start gap-3"><h2 className="min-w-0 flex-1 break-words font-sans text-title leading-body font-semibold">{title}</h2><div className="flex shrink-0 items-center gap-2"><StatusChip variant={status}>{statusLabel}</StatusChip>{actions}</div></div>
-    <p className="mt-1 font-sans text-subtitle leading-subtitle font-regular text-muted-foreground">{subtitle}</p>
-    {lastLine&&<LastConfirmedLine text={lastLine}/>}
+    {/* (09/12) Dentro do painel do celular, ao rolar, fica só a linha do nome: subtítulo e confirmação somem. */}
+    <div className="flex items-start gap-3 group-data-[scrolled=true]/sheet:items-center"><h2 className="min-w-0 flex-1 break-words font-sans text-title leading-body font-semibold group-data-[scrolled=true]/sheet:truncate">{title}</h2><div className="flex shrink-0 items-center gap-2"><StatusChip variant={status}>{statusLabel}</StatusChip>{actions}</div></div>
+    <div className="group-data-[scrolled=true]/sheet:hidden">
+      <p className="mt-1 font-sans text-subtitle leading-subtitle font-regular text-muted-foreground">{subtitle}</p>
+      {lastLine&&<LastConfirmedLine text={lastLine}/>}
+    </div>
   </div>;
 }
 

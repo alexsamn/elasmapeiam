@@ -17,14 +17,16 @@ export interface BottomSheetProps extends HTMLAttributes<HTMLDivElement>{
   header?:ReactNode;
   /** When this value changes, the content scrolls back to the top. */
   scrollResetKey?:unknown;
+  /** (09/12) Space (px) kept free at the top at full height, so the sheet stops below the search bar. */
+  topInset?:number;
 }
 
 /**
  * Draggable sheet with three heights, like a map app:
- * peek = only the header, half = 50% of the parent, full = whole parent.
+ * peek = only the header, half = 50% of the parent, full = whole parent minus topInset.
  * Drag the header at any height (or anywhere at peek); at half and full the content scrolls.
  */
-export const BottomSheet=forwardRef<HTMLDivElement,BottomSheetProps>(({snap="peek",placement="floating",onSnapChange,label="12 lugares por aqui",sortLabel="Mais perto primeiro",header,scrollResetKey,children,className,style,...props},ref)=>{
+export const BottomSheet=forwardRef<HTMLDivElement,BottomSheetProps>(({snap="peek",placement="floating",onSnapChange,label="12 lugares por aqui",sortLabel="Mais perto primeiro",header,scrollResetKey,topInset=0,children,className,style,...props},ref)=>{
   const sheet=useRef<HTMLDivElement>(null);
   const top=useRef<HTMLDivElement>(null);
   const body=useRef<HTMLDivElement>(null);
@@ -32,6 +34,10 @@ export const BottomSheet=forwardRef<HTMLDivElement,BottomSheetProps>(({snap="pee
   const [peek,setPeek]=useState(120);
   const [dragH,setDragH]=useState<number|null>(null);
   const [H,setH]=useState(0);
+  // (09/12) Opção A: ao rolar o conteúdo, o cabeçalho encolhe (só nome, status e fechar).
+  // Folga entre 4 e 24px para não piscar quando o cabeçalho muda de altura.
+  const [scrolled,setScrolled]=useState(false);
+  function onBodyScroll(){ const y=body.current?.scrollTop??0; setScrolled(prev=>prev?y>4:y>24); }
   const drag=useRef<{id:number;y:number;h:number;t:number;v:number;lastY:number;active:boolean;fromTop:boolean}|null>(null);
 
   // Peek height = exactly the fixed top part (handle + header), so nothing shows half-cut.
@@ -41,9 +47,9 @@ export const BottomSheet=forwardRef<HTMLDivElement,BottomSheetProps>(({snap="pee
     const m=()=>setH(target?target.clientHeight:window.innerHeight-80); m();
     const ro=target?new ResizeObserver(m):null; ro?.observe(target as HTMLElement); window.addEventListener("resize",m);
     return ()=>{ro?.disconnect();window.removeEventListener("resize",m);}; },[placement]);
-  useEffect(()=>{ body.current?.scrollTo?.({top:0}); },[scrollResetKey]);
+  useEffect(()=>{ body.current?.scrollTo?.({top:0}); setScrolled(false); },[scrollResetKey]);
 
-  function heightOf(s:Snap){ return s==="peek"?peek:s==="half"?Math.round(H*0.5):H; }
+  function heightOf(s:Snap){ return s==="peek"?peek:s==="half"?Math.round(H*0.5):Math.max(peek,H-topInset); }
 
   function onPointerDown(e:ReactPointerEvent<HTMLDivElement>){
     if(!onSnapChange||e.button>0) return;
@@ -74,15 +80,15 @@ export const BottomSheet=forwardRef<HTMLDivElement,BottomSheetProps>(({snap="pee
   function cycle(){ onSnapChange?.(snap==="peek"?"half":snap==="half"?"full":"half"); }
 
   const height=dragH??(H?heightOf(snap):undefined);
-  return <section ref={sheet} aria-label={label} data-snap={snap} data-placement={placement} data-dragging={dragH!==null||undefined}
-    className={cn("sheet bg-fundo text-foreground flex flex-col overflow-hidden",className)}
+  return <section ref={sheet} aria-label={label} data-snap={snap} data-placement={placement} data-dragging={dragH!==null||undefined} data-scrolled={scrolled||undefined}
+    className={cn("group/sheet sheet bg-fundo text-foreground flex flex-col overflow-hidden",className)}
     style={{...style,height,touchAction:snap==="peek"?"none":"auto"}}
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{drag.current=null;setDragH(null);}} {...props}>
     <div ref={top} className="shrink-0 px-4 pb-3 pt-[calc(var(--spacing-5)/2)] touch-none select-none">
       <div className="mb-2 flex justify-center">{onSnapChange?<Button variant="secondary" aria-label="Alterar altura do painel" title="Alterar altura do painel" onClick={cycle} onKeyDown={event=>{if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();onSnapChange(SNAPS[Math.max(0,Math.min(2,SNAPS.indexOf(snap)+(event.key==="ArrowUp"?1:-1)))]);}}} className="h-8 w-16 rounded-input border-0 bg-transparent px-0 hover:bg-transparent"><span className="sheet-handle rounded-pill bg-handle"/></Button>:<span aria-hidden="true" className="sheet-handle rounded-pill bg-handle"/>}</div>
       {header??<header className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-sans text-title leading-body font-semibold">{label}</h2><span className="font-sans text-subtitle leading-subtitle text-muted-foreground">{sortLabel}</span></header>}
     </div>
-    <div ref={body} className={cn("sheet-body min-h-0 flex-1 px-4",snap!=="peek"&&dragH===null?"overflow-y-auto overscroll-contain":"overflow-hidden")}>
+    <div ref={body} onScroll={onBodyScroll} className={cn("sheet-body min-h-0 flex-1 px-4",snap!=="peek"&&dragH===null?"overflow-y-auto overscroll-contain":"overflow-hidden")}>
       <div className="flex flex-col gap-3 pb-[calc(24px+env(safe-area-inset-bottom))] [&>*]:shrink-0">{children}</div>
     </div>
   </section>;

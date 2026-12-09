@@ -74,6 +74,14 @@ function Index() {
   const cardRefs = useRef(new Map<string, HTMLDivElement>());
   useEffect(() => { if (desktop && selectedId) cardRefs.current.get(selectedId)?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [desktop, selectedId]);
   const sheetRef = useRef<HTMLDivElement>(null);
+  // (09/12) Altura da busca no topo: o painel aberto por inteiro para logo abaixo dela.
+  const topBarRef = useRef<HTMLDivElement>(null);
+  const [topBarH, setTopBarH] = useState(76);
+  useEffect(() => {
+    const el = topBarRef.current; if (!el) return;
+    const measure = () => setTopBarH(Math.ceil(el.getBoundingClientRect().height) + 8);
+    measure(); const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect();
+  }, [desktop]);
   const [sheetH, setSheetH] = useState(136);
   useEffect(() => {
     const el = sheetRef.current; if (!el) return;
@@ -297,7 +305,7 @@ function Index() {
         </Suspense>
       </ClientOnly>
 
-      <div className="absolute inset-x-0 top-0 z-10 flex flex-col gap-3 pt-4 pointer-events-none [&>*]:pointer-events-auto">
+      <div ref={topBarRef} className="absolute inset-x-0 top-0 z-10 flex flex-col gap-3 pt-4 pointer-events-none [&>*]:pointer-events-auto">
         <div className="px-4">{searchBox}</div>
         {geoDenied && (
           <div className="px-4">
@@ -310,7 +318,7 @@ function Index() {
 
       {mapActions(`absolute right-4 z-10 ${snap === "full" ? "hidden" : ""}`, { bottom: sheetH + 16 })}
 
-      <BottomSheet ref={sheetRef} placement="static" snap={snap} onSnapChange={setSnap} label={selected ? selected.title : label} sortLabel={sortLabel} scrollResetKey={selectedId} className="z-20 md:mx-auto md:max-w-120"
+      <BottomSheet ref={sheetRef} placement="static" snap={snap} onSnapChange={setSnap} label={selected ? selected.title : label} sortLabel={sortLabel} scrollResetKey={selectedId} topInset={topBarH} className="z-20 md:mx-auto md:max-w-120"
         {...(selected ? { header: (
           <PlaceSummary title={selected.title} subtitle={subtitleFor(selected)} status={selected.status ?? statusForKind[selected.kind]} {...(selected.statusLabel ? { statusLabel: selected.statusLabel } : {})}
             confirmations={selected.confirmations} {...(selected.lastConfirmed ? { lastConfirmed: selected.lastConfirmed } : {})}
