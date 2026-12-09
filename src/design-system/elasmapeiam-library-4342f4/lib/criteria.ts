@@ -73,7 +73,7 @@ function bringList(items:unknown[]):string|undefined {
   return out.length?out.join(", "):undefined;
 }
 
-export function describeCriteria(stored:Record<string,unknown>|null|undefined):{confirmed:string[];attention:string[];access?:string;bring?:string} {
+export function describeCriteria(stored:Record<string,unknown>|null|undefined):{confirmed:string[];attention:string[];access?:string;bring?:string;hours?:string} {
   const c=stored??{};
   const confirmed:string[]=[];
   const attention:string[]=[];
@@ -88,5 +88,7 @@ export function describeCriteria(stored:Record<string,unknown>|null|undefined):{
   if(c["costuma_lotar"]==="sim") attention.push(typeof c["horarios_de_lotacao"]==="string"&&c["horarios_de_lotacao"]?`Costuma lotar: ${c["horarios_de_lotacao"]}`:"Costuma lotar");
   // Dica de acesso é texto longo: vai para a seção "Como chegar", não para as pílulas.
   const access=typeof c["dica_de_acesso"]==="string"&&c["dica_de_acesso"].trim()?c["dica_de_acesso"].trim():undefined;
-  return {confirmed,attention,...(access?{access}:{}),...(bring?{bring}:{})};
+  // (09/12) Horário de funcionamento, quando houver: linha no topo do card, junto com "Leve".
+  const hours=typeof c["horario"]==="string"&&c["horario"].trim()?c["horario"].trim():undefined;
+  return {confirmed,attention,...(access?{access}:{}),...(bring?{bring}:{}),...(hours?{hours}:{})};
 }

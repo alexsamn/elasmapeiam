@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { directionsUrl, sharePlace, whatsappShareUrl } from "@/lib/place-actions";
+import { copyPlace, directionsUrl, sharePlace } from "@/lib/place-actions";
 
 const place = { title: "Paraciclo Largo da Batata", address: "Largo da Batata, Pinheiros", position: [-23.5668, -46.6936] as [number, number] };
 const url = "https://www.google.com/maps/dir/?api=1&destination=-23.5668,-46.6936&travelmode=bicycling";
@@ -36,9 +36,13 @@ describe("Map place actions", () => {
     const writeText = vi.fn().mockRejectedValue(new Error("Denied"));
     await expect(sharePlace(place, { share: undefined, clipboard: { writeText } } as unknown as Navigator)).rejects.toThrow("Denied");
   });
-  it("Enviar abre o WhatsApp com nome, endereço e link de rota", () => {
-    const wa = whatsappShareUrl(place);
-    expect(wa.startsWith("https://wa.me/?text=")).toBe(true);
-    expect(decodeURIComponent(wa.split("text=")[1]!)).toBe(`Paraciclo Largo da Batata\nLargo da Batata, Pinheiros\n${url}`);
+  it("Copiar copia nome, endereço e link de rota", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    expect(await copyPlace(place, { writeText })).toBe(true);
+    expect(writeText).toHaveBeenCalledWith(`Paraciclo Largo da Batata\nLargo da Batata, Pinheiros\n${url}`);
+  });
+  it("Copiar avisa quando o navegador não deixa copiar", async () => {
+    expect(await copyPlace(place, undefined)).toBe(false);
+    expect(await copyPlace(place, { writeText: vi.fn().mockRejectedValue(new Error("Denied")) })).toBe(false);
   });
 });

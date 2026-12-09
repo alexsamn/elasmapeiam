@@ -60,7 +60,7 @@ const closedLabels = { fechado: "Fechado", quebrado: "Quebrado", nao_existe_mais
 export function rowToPlace(row: LugarRow): Place {
   const isShop = row.tipo === "oficina";
   const type = isShop ? "Oficina" : row.tipo_vaga ? vagaLabels[row.tipo_vaga] : "Vaga para bike";
-  const { confirmed, attention, access, bring } = describeCriteria(row.criterios);
+  const { confirmed, attention, access, bring, hours } = describeCriteria(row.criterios);
   const closed = row.status === "fechado" || row.status === "quebrado" || row.status === "nao_existe_mais";
   const working = row.status === "funcionando" && row.confirmacoes > 0;
   const kind = isShop ? "shop" : working ? "safe" : "unconfirmed";
@@ -86,6 +86,7 @@ export function rowToPlace(row: LugarRow): Place {
     attention,
     ...(access ? { access } : {}),
     ...(bring ? { bring } : {}),
+    ...(hours ? { hours } : {}),
     confirmations: row.confirmacoes,
     ...(row.ultima_confirmacao ? { lastConfirmed: confirmedAgo(row.ultima_confirmacao) } : {}),
   };

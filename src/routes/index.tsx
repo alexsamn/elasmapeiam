@@ -5,7 +5,7 @@ import { START_CENTER, START_LABEL, statusForKind, placeSubtitle, distanceMeters
 import { placesInArea, type Area } from "@/lib/area";
 import { fetchPlaces } from "@/data/places";
 import { APP_DESCRIPTION, pageTitle } from "@/config/app";
-import { directionsUrl, whatsappShareUrl, type ShareablePlace } from "@/lib/place-actions";
+import { directionsUrl, copyPlace, type ShareablePlace } from "@/lib/place-actions";
 import { searchAddress, type GeoResult } from "@/lib/geocode";
 import { AvaliarForm } from "@/components/avaliar/AvaliarForm";
 import { LocateFixed } from "lucide-react";
@@ -68,7 +68,7 @@ function Index() {
   const avaliarButton = (p: Place) => <Button variant="primary" className="w-full border-0" onClick={() => setAvaliar(a => ({ lugar: p, key: (a?.key ?? 0) + 1 }))}>Contribuir</Button>;
   function notify(message: string) { setToast(previous => ({ message, key: (previous?.key ?? 0) + 1 })); }
   function routeTo(place: ShareablePlace) { window.open(directionsUrl(place), "_blank", "noopener,noreferrer"); }
-  function share(place: ShareablePlace) { window.open(whatsappShareUrl(place), "_blank", "noopener,noreferrer"); }
+  async function share(place: ShareablePlace) { notify(await copyPlace(place, navigator.clipboard) ? "Link copiado" : "Não deu para copiar. Tente de novo."); }
   const [desktop, setDesktop] = useState(false);
   useEffect(() => { const mq = window.matchMedia("(min-width: 992px)"); const on = () => setDesktop(mq.matches); on(); mq.addEventListener("change", on); return () => mq.removeEventListener("change", on); }, []);
   const cardRefs = useRef(new Map<string, HTMLDivElement>());
@@ -218,7 +218,7 @@ function Index() {
         ) : (
           // (08/12) Sem "Ver todos": a ciclista procura o destino dela, não a lista inteira.
           <>{ordered.map(p => (
-            <PlaceCard key={p.id} ref={el => { if (el) cardRefs.current.set(p.id, el); else cardRefs.current.delete(p.id); }} title={p.title} subtitle={subtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})} address={p.address} {...(p.access ? { access: p.access } : {})} {...(p.bring ? { bring: p.bring } : {})}
+            <PlaceCard key={p.id} ref={el => { if (el) cardRefs.current.set(p.id, el); else cardRefs.current.delete(p.id); }} title={p.title} subtitle={subtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})} address={p.address} {...(p.access ? { access: p.access } : {})} {...(p.bring ? { bring: p.bring } : {})} {...(p.hours ? { hours: p.hours } : {})}
               criteria={p.criteria} attention={p.attention ?? []}
               confirmations={p.confirmations} {...(p.lastConfirmed ? { lastConfirmed: p.lastConfirmed } : {})}
               onRoute={() => routeTo(p)} onShare={() => share(p)} actions={avaliarButton(p)}
@@ -323,7 +323,7 @@ function Index() {
           </header>
         ) })}>
         {selected ? (<>
-          <PlaceDetails criteria={selected.criteria} attention={selected.attention ?? []} address={selected.address} {...(selected.access ? { access: selected.access } : {})} {...(selected.bring ? { bring: selected.bring } : {})} confirmations={selected.confirmations}
+          <PlaceDetails criteria={selected.criteria} attention={selected.attention ?? []} address={selected.address} {...(selected.access ? { access: selected.access } : {})} {...(selected.bring ? { bring: selected.bring } : {})} {...(selected.hours ? { hours: selected.hours } : {})} confirmations={selected.confirmations}
             onRoute={() => routeTo(selected)} onShare={() => share(selected)} actions={avaliarButton(selected)} />
           {visible.length > 1 && <h3 className="mt-4 font-sans text-title leading-body font-semibold">{filteringByArea ? "Outros nesta área" : "Outros bicicletários"}</h3>}
           {visible.filter(p => p.id !== selected.id).map(p => (

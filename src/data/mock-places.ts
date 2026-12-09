@@ -21,6 +21,7 @@ export interface Place {
   access?: string;
   /** O que levar (ex.: "U-lock"). */
   bring?: string;
+  hours?: string;
   /** Formatted date of the latest confirmation. */
   lastConfirmed?: string;
 }

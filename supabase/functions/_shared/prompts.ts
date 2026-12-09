@@ -21,6 +21,10 @@
 // marcou "sim" num relato que não falava do suporte (Anhembi). A regra 13
 // define o critério com as palavras da pesquisa ("pendurar pela roda" estraga
 // o aro). Única mudança em relação à v2.
+//
+// v4, 09/12/2026: campo novo no card, horario (quando o bicicletário abre e fecha).
+// Na v3, "tempo máximo de 4 horas" (Sesc 24 de Maio) foi parar em horarios_de_lotacao.
+// A regra 14 separa horário de funcionamento de horário de lotação.
 
 export const PROMPT_V1 = `Você é o organizador de informações do ElasMapeiam, um mapa colaborativo de bicicletários feito por e para ciclistas de São Paulo.
 
@@ -108,7 +112,15 @@ export const PROMPT_V3 = PROMPT_V2.replace(
   `\n13. prende_o_quadro: diz se o suporte deixa passar o cadeado pelo quadro da bike (o corpo da bike, não a roda) e prender numa estrutura fixa. Use "sim" só quando o relato disser isso (ex.: "dá pra passar o U-lock no quadro", "paraciclo em U invertido"). Use "nao" quando o relato disser que só prende a roda (ex.: "pendura pela roda", "canaleta onde só entra a roda", "só dá pra prender a roda"). "Tem bicicletário", "tem paraciclo" ou "é seguro" sozinhos não bastam: use "nao_informado".\n\nFORMATO DE SAÍDA`,
 );
 
-export const PROMPTS: Record<string, string> = { v1: PROMPT_V1, v2: PROMPT_V2, v3: PROMPT_V3 };
+export const PROMPT_V4 = PROMPT_V3.replace(
+  "\n\nFORMATO DE SAÍDA",
+  `\n14. Horários: horario = quando o bicicletário abre e fecha (ex.: "10h às 20h", "seg a sex, 7h às 22h"). horarios_de_lotacao = só os horários em que costuma lotar. Limite de quanto tempo a bike pode ficar (ex.: "máximo 4 horas") não é nenhum dos dois: não registre. Use as palavras do relato. Se o relato não disser, use null.\n\nFORMATO DE SAÍDA`,
+).replace(
+  '"horarios_de_lotacao": "texto ou null"\n  },',
+  '"horarios_de_lotacao": "texto ou null",\n    "horario": "texto ou null"\n  },',
+);
+
+export const PROMPTS: Record<string, string> = { v1: PROMPT_V1, v2: PROMPT_V2, v3: PROMPT_V3, v4: PROMPT_V4 };
 
 const SIM_NAO = ["sim", "nao", "nao_informado"];
 const ENUMS: Record<string, string[]> = {
@@ -121,7 +133,7 @@ const ENUMS: Record<string, string[]> = {
   costuma_lotar: SIM_NAO,
   custo: ["gratuito", "pago", "nao_informado"],
 };
-const TEXTOS = ["valor", "dica_de_acesso", "horarios_de_lotacao"];
+const TEXTOS = ["valor", "dica_de_acesso", "horarios_de_lotacao", "horario"];
 
 export type SaidaIA = {
   tipo: "relato" | "pergunta" | "fora_do_escopo";

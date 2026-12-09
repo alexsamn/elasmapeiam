@@ -105,3 +105,13 @@ describe("ícones dos critérios", () => {
     expect(criterionIconFor("Algo desconhecido")).toBeUndefined();
   });
 });
+
+describe("horário de funcionamento (09/12)", () => {
+  it("vira linha própria e não entra em 'Costuma lotar'", async () => {
+    const { describeCriteria } = await import("@/design-system/elasmapeiam-library-4342f4/lib/criteria");
+    const d = describeCriteria({ horario: "10h às 20h", costuma_lotar: "sim" });
+    expect(d.hours).toBe("10h às 20h");
+    expect(d.attention).toContain("Costuma lotar");
+    expect(describeCriteria({ horario: "  " }).hours).toBeUndefined();
+  });
+});

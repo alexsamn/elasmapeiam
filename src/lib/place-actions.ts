@@ -26,11 +26,21 @@ export async function sharePlace(place: ShareablePlace, browser: SharingBrowser)
   await browser.clipboard.writeText(`${text}\n${url}`);
   return "copied";
 }
+/** Texto copiado pelo botão "Copiar" do card: nome, endereço e link de rota (Google Maps). */
+export function placeShareText(place: ShareablePlace): string {
+  return `${place.title}\n${place.address}\n${directionsUrl(place)}`;
+}
+
 /**
- * (08/12) "Enviar" abre o WhatsApp com o lugar pronto para mandar: nome, endereço e link de rota.
- * wa.me abre o app no celular e o WhatsApp Web no computador; a pessoa escolhe o contato ou grupo.
+ * (09/12) "Copiar" substitui o "Enviar" pelo WhatsApp: copia nome, endereço e link de rota,
+ * e a pessoa cola onde quiser (WhatsApp, Telegram, nota). Devolve false se o navegador não deixar copiar.
  */
-export function whatsappShareUrl(place: ShareablePlace): string {
-  const text = `${place.title}\n${place.address}\n${directionsUrl(place)}`;
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+export async function copyPlace(place: ShareablePlace, clipboard: Pick<Clipboard, "writeText"> | undefined): Promise<boolean> {
+  if (!clipboard?.writeText) return false;
+  try {
+    await clipboard.writeText(placeShareText(place));
+    return true;
+  } catch {
+    return false;
+  }
 }
