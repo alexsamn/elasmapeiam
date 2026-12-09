@@ -39,6 +39,11 @@ export interface PlaceCardProps extends HTMLAttributes<HTMLDivElement> {
   children?:ReactNode;
 }
 
+/** (09/12) Uma linha por item do "Leve": o U-lock só aparece no cadeado; documento usa o crachá, o resto a mochila. */
+function bringItems(bring?:string):string[]{
+  return (bring??"").split(",").map(item=>item.trim()).filter(Boolean);
+}
+
 function labelsFor(values:readonly string[]):string[]{
   const out:string[]=[];
   for(const value of values){ const label=findCriterion(value)?.label??value; if(label&&!out.includes(label)) out.push(label); }
@@ -76,7 +81,7 @@ export function PlaceDetails({criteria=[],attention=[],address,access,bring,hour
   const attentionLabels=labelsFor(attention);
   return <div className={cn("flex flex-col gap-5",className)} {...props}>
     {(bring||hours)&&<div className="flex flex-col gap-1.5 font-sans text-subtitle leading-subtitle font-medium text-foreground">
-      {bring&&<p className="flex items-center gap-1.5"><ULockIcon size={16} strokeWidth={1.75} className="size-4"/><span className="min-w-0 break-words">Leve {bring}</span></p>}
+      {bringItems(bring).map(item=><p key={item} className="flex items-center gap-1.5">{/cadeado/i.test(item)?<ULockIcon size={16} strokeWidth={1.75} className="size-4"/>:<Icon name={/documento|\bRG\b|identidade|\bCNH\b/i.test(item)?"IdCard":"Backpack"} className="size-4 shrink-0"/>}<span className="min-w-0 break-words">Leve {item}</span></p>)}
       {hours&&<p className="flex items-center gap-1.5"><Icon name="CalendarClock" className="size-4 shrink-0"/><span className="min-w-0 break-words">Horário: {hours}</span></p>}
     </div>}
     {/* (09/12) Pontos de atenção antes dos critérios: o que pesa contra aparece primeiro. */}
