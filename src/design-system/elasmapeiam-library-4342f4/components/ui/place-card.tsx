@@ -143,9 +143,9 @@ export const PlaceCard=forwardRef<HTMLDivElement,PlaceCardProps>(({title,subtitl
     if(event.target instanceof Element&&event.target.closest("button,a,input,select,textarea,[role='button']")) return;
     onExpandedChange(true);
   }}>
-    {loading?<div role="status" aria-label="Carregando local" className="flex items-start gap-3">
-      <div className="min-w-0 flex-1 space-y-2"><Skeleton variant="line" className="w-place-skeleton-title max-w-full h-place-skeleton-title"/><Skeleton variant="line" className="w-place-skeleton-subtitle max-w-full h-place-skeleton-subtitle"/></div>
-      <Skeleton className="w-place-skeleton-chip h-7 shrink-0 rounded-pill"/>
+    {loading?<div role="status" aria-label="Carregando local" className="space-y-2">
+      {/* (09/12) Esqueleto no formato do card: nome, tipo de vaga e linha de status. */}
+      <Skeleton variant="line" className="w-place-skeleton-title max-w-full h-place-skeleton-title"/><Skeleton variant="line" className="w-place-skeleton-subtitle max-w-full h-place-skeleton-subtitle"/><Skeleton variant="line" className="w-place-skeleton-subtitle max-w-full h-place-skeleton-subtitle"/>
     </div>:<>
       {/* (09/12) Nome com a largura toda; embaixo, tipo de vaga e a linha de status (sem selo). */}
       <Button variant="secondary" aria-expanded={expanded} aria-controls={id} onClick={()=>onExpandedChange(!expanded)} className="h-auto! min-h-11 w-full min-w-0 items-start justify-start whitespace-normal rounded-input border-0 bg-transparent p-0 text-left text-foreground hover:bg-transparent">

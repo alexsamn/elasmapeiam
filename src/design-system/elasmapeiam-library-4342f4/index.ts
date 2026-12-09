@@ -15,7 +15,6 @@ export { Icon, iconSet, type IconProps, type IconName } from "./components/ui/ic
 export { cn } from "./lib/utils";
 export { criteria, findCriterion, resolveCriteria, describeCriteria, type Criterion, type CriterionId } from "./lib/criteria";
 
-export { StatusChip, type StatusChipProps } from "./components/ui/status-chip";
 export { FilterChip, FilterChipRow, type FilterChipProps, type FilterChipRowProps } from "./components/ui/filter-chip";
 export { MapPin, MapCluster, type MapPinProps, type MapClusterProps } from "./components/ui/map-pin";
 export { PlaceCard, PlaceDetails, PlaceMeta, PlaceSummary, type PlaceCardProps, type PlaceDetailsProps, type PlaceSummaryProps } from "./components/ui/place-card";

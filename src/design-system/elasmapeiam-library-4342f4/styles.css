@@ -221,7 +221,7 @@
 .type-caption {font-size:var(--text-chip);line-height:var(--leading-chip);font-weight:var(--font-weight-regular);color:var(--muted-foreground);}
 .control-height {height:var(--control-height);}
 .fab-size {width:var(--fab-size);height:var(--fab-size);}
-.status-chip {min-height:var(--chip-height);}
+
 .filter-chip {min-height:var(--filter-height);}
 .filter-chip-row {scrollbar-width:none;}
 .filter-chip-row::-webkit-scrollbar {display:none;}

@@ -21,8 +21,6 @@ export interface BottomSheetProps extends HTMLAttributes<HTMLDivElement>{
   topInset?:number;
   /** (09/12) "tight" = 4px entre o cabeçalho fixo e o conteúdo, quando o conteúdo continua o cabeçalho (tipo e confirmação do lugar). */
   headerGap?:"tight"|"default";
-  /** (09/12) Ação no canto superior direito do painel, na altura da alça (ex.: o X de fechar). */
-  topAction?:ReactNode;
 }
 
 /**
@@ -30,7 +28,7 @@ export interface BottomSheetProps extends HTMLAttributes<HTMLDivElement>{
  * peek = only the header, half = 50% of the parent, full = whole parent minus topInset.
  * Drag the header at any height (or anywhere at peek); at half and full the content scrolls.
  */
-export const BottomSheet=forwardRef<HTMLDivElement,BottomSheetProps>(({snap="peek",placement="floating",onSnapChange,label="12 lugares por aqui",sortLabel="Mais perto primeiro",header,scrollResetKey,topInset=0,headerGap="default",topAction,children,className,style,...props},ref)=>{
+export const BottomSheet=forwardRef<HTMLDivElement,BottomSheetProps>(({snap="peek",placement="floating",onSnapChange,label="12 lugares por aqui",sortLabel="Mais perto primeiro",header,scrollResetKey,topInset=0,headerGap="default",children,className,style,...props},ref)=>{
   const sheet=useRef<HTMLDivElement>(null);
   const top=useRef<HTMLDivElement>(null);
   const body=useRef<HTMLDivElement>(null);
@@ -84,9 +82,8 @@ export const BottomSheet=forwardRef<HTMLDivElement,BottomSheetProps>(({snap="pee
     className={cn("sheet bg-fundo text-foreground flex flex-col overflow-hidden",className)}
     style={{...style,height,touchAction:snap==="peek"?"none":"auto"}}
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{drag.current=null;setDragH(null);}} {...props}>
-    <div ref={top} className={cn("relative shrink-0 px-4 pt-2 touch-none select-none",headerGap==="tight"?"pb-1":"pb-3")}>
+    <div ref={top} className={cn("shrink-0 px-4 pt-2 touch-none select-none",headerGap==="tight"?"pb-1":"pb-3")}>
       {/* (09/12) Topo mais curto: alça com 24px de altura (alvo mínimo de toque) e 4px até o conteúdo. */}
-      {topAction&&<div className="absolute right-2 top-2 z-10">{topAction}</div>}
       <div className="mb-1 flex justify-center">{onSnapChange?<Button variant="secondary" aria-label="Alterar altura do painel" title="Alterar altura do painel" onClick={cycle} onKeyDown={event=>{if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();onSnapChange(SNAPS[Math.max(0,Math.min(2,SNAPS.indexOf(snap)+(event.key==="ArrowUp"?1:-1)))]);}}} className="h-6! w-16 rounded-input border-0 bg-transparent px-0 hover:bg-transparent"><span className="sheet-handle rounded-pill bg-handle"/></Button>:<span aria-hidden="true" className="sheet-handle rounded-pill bg-handle"/>}</div>
       {header??<header className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-sans text-title leading-body font-semibold">{label}</h2><span className="font-sans text-subtitle leading-subtitle text-muted-foreground">{sortLabel}</span></header>}
     </div>
