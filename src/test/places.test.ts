@@ -72,7 +72,7 @@ describe("o que levar", () => {
   });
   it("tudo de travar a bike vira só cadeado; outros itens continuam", () => {
     expect(rowToPlace({ ...base, criterios: { o_que_levar: ["próprio cadeado", "u-lock", "U lock", "trava pro quadro"] } }).bring).toBe("cadeado");
-    expect(rowToPlace({ ...base, criterios: { o_que_levar: ["documento de identidade", "RG", "cadeado"] } }).bring).toBe("cadeado, documento de identidade, RG");
+    expect(rowToPlace({ ...base, criterios: { o_que_levar: ["documento de identidade", "RG", "cadeado"] } }).bring).toBe("cadeado, documento com foto");
   });
   it("sem itens, não mostra a linha", () => {
     expect(rowToPlace({ ...base, criterios: { o_que_levar: [] } }).bring).toBeUndefined();
@@ -113,5 +113,13 @@ describe("horário de funcionamento (09/12)", () => {
     expect(d.hours).toBe("10h às 20h");
     expect(d.attention).toContain("Costuma lotar");
     expect(describeCriteria({ horario: "  " }).hours).toBeUndefined();
+  });
+});
+
+describe("o que levar: documento com um nome só (09/12)", () => {
+  it("RG, documento de identidade e CNH viram 'documento com foto'", async () => {
+    const { describeCriteria } = await import("@/design-system/elasmapeiam-library-4342f4/lib/criteria");
+    expect(describeCriteria({ o_que_levar: ["documento de identidade", "RG"] }).bring).toBe("documento com foto");
+    expect(describeCriteria({ o_que_levar: ["u-lock", "CNH"] }).bring).toBe("cadeado, documento com foto");
   });
 });

@@ -61,11 +61,13 @@ const negativeLabels:Record<string,string>={
  * Outros itens (ex.: RG) continuam como a ciclista escreveu. Sem repetidos.
  */
 const LOCK_WORDS=/cadeado|u[\s-]?lock|\btrava|corrente/i;
+/** (09/12) Documento de identidade, RG, CNH, documento com foto: um nome só. */
+const DOC_WORDS=/documento|\bRG\b|identidade|\bCNH\b/i;
 function bringList(items:unknown[]):string|undefined {
   const out:string[]=[];
   for(const raw of items){
     if(typeof raw!=="string"||!raw.trim()) continue;
-    const item=LOCK_WORDS.test(raw)?"cadeado":raw.trim();
+    const item=LOCK_WORDS.test(raw)?"cadeado":DOC_WORDS.test(raw)?"documento com foto":raw.trim();
     if(!out.some(x=>x.toLowerCase()===item.toLowerCase())) out.push(item);
   }
   // Cadeado primeiro: é o item que vale para quase todo lugar.
