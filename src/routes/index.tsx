@@ -1,6 +1,6 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { SearchBar, BottomSheet, Modal, PlaceCard, PlaceDetails, PlaceSummary, Button, Icon, Skeleton, InfoBanner, EmptyState, Toast, FixedNotice } from "@/design-system/elasmapeiam-library-4342f4";
+import { SearchBar, BottomSheet, Modal, PlaceCard, PlaceDetails, PlaceMeta, PlaceSummary, Button, Icon, Skeleton, InfoBanner, EmptyState, Toast, FixedNotice } from "@/design-system/elasmapeiam-library-4342f4";
 import { START_CENTER, START_LABEL, statusForKind, placeSubtitle, distanceMeters, type Place } from "@/data/mock-places";
 import { placesInArea, type Area } from "@/lib/area";
 import { fetchPlaces } from "@/data/places";
@@ -318,10 +318,10 @@ function Index() {
 
       {mapActions(`absolute right-4 z-10 ${snap === "full" ? "hidden" : ""}`, { bottom: sheetH + 16 })}
 
-      <BottomSheet ref={sheetRef} placement="static" snap={snap} onSnapChange={setSnap} label={selected ? selected.title : label} sortLabel={sortLabel} scrollResetKey={selectedId} topInset={topBarH} className="z-20 md:mx-auto md:max-w-120"
+      <BottomSheet ref={sheetRef} placement="static" snap={snap} onSnapChange={setSnap} label={selected ? selected.title : label} sortLabel={sortLabel} scrollResetKey={selectedId} topInset={topBarH} headerGap={selected ? "tight" : "default"} className="z-20 md:mx-auto md:max-w-120"
         {...(selected ? { header: (
           <PlaceSummary title={selected.title} subtitle={subtitleFor(selected)} status={selected.status ?? statusForKind[selected.kind]} {...(selected.statusLabel ? { statusLabel: selected.statusLabel } : {})}
-            confirmations={selected.confirmations} {...(selected.lastConfirmed ? { lastConfirmed: selected.lastConfirmed } : {})}
+            confirmations={selected.confirmations} {...(selected.lastConfirmed ? { lastConfirmed: selected.lastConfirmed } : {})} showMeta={false}
             actions={<Button variant="icon" aria-label="Fechar e voltar à lista" title="Fechar" onClick={closePlace}><Icon name="X" /></Button>} />
         ) } : { header: (
           // Cabeçalho compacto (21/11): título e ordem numa linha, para o painel fechado ocupar menos mapa.
@@ -331,6 +331,8 @@ function Index() {
           </header>
         ) })}>
         {selected ? (<>
+          {/* (09/12) Só o nome fica fixo; tipo e confirmação rolam com o conteúdo, como numa página. */}
+          <PlaceMeta subtitle={subtitleFor(selected)} confirmations={selected.confirmations} {...(selected.lastConfirmed ? { lastConfirmed: selected.lastConfirmed } : {})} />
           <PlaceDetails criteria={selected.criteria} attention={selected.attention ?? []} address={selected.address} {...(selected.access ? { access: selected.access } : {})} {...(selected.bring ? { bring: selected.bring } : {})} {...(selected.hours ? { hours: selected.hours } : {})} confirmations={selected.confirmations}
             onRoute={() => routeTo(selected)} onShare={() => share(selected)} actions={avaliarButton(selected)} />
           {visible.length > 1 && <h3 className="mt-4 font-sans text-title leading-body font-semibold">{filteringByArea ? "Outros nesta área" : "Outros bicicletários"}</h3>}

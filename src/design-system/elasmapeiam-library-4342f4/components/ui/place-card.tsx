@@ -105,23 +105,25 @@ function LastConfirmedLine({text}:{text:string}){
   return <span className="mt-1 flex min-w-0 items-center gap-1.5 font-sans text-subtitle leading-subtitle font-regular text-muted-foreground"><Icon name="Clock" className="size-4 shrink-0"/><span className="min-w-0 truncate">{text}</span></span>;
 }
 
-export interface PlaceSummaryProps { title:string; subtitle:string; status?:PlaceStatus; statusLabel?:string; confirmations?:number; lastConfirmed?:string; className?:string; actions?:ReactNode }
+export interface PlaceSummaryProps { title:string; subtitle:string; status?:PlaceStatus; statusLabel?:string; confirmations?:number; lastConfirmed?:string; className?:string; actions?:ReactNode;
+  /** (09/12) false = só a linha do nome (para o cabeçalho fixo do painel); tipo e confirmação vão em PlaceMeta, que rola com o conteúdo. */
+  showMeta?:boolean }
+
+/** Tipo de vaga e última confirmação. No painel do celular fica no começo do conteúdo e rola junto, sem animação nem salto. */
+export function PlaceMeta({subtitle,confirmations=0,lastConfirmed,className}:{subtitle:string;confirmations?:number;lastConfirmed?:string;className?:string}){
+  const lastLine=lastConfirmedText(confirmations,lastConfirmed);
+  return <div className={cn("min-w-0",className)}>
+    <p className="font-sans text-subtitle leading-subtitle font-regular text-muted-foreground">{subtitle}</p>
+    {lastLine&&<LastConfirmedLine text={lastLine}/>}
+  </div>;
+}
 
 /** Title, status and last confirmation of a place, for headers outside the card. */
-export function PlaceSummary({title,subtitle,status="safe",statusLabel,confirmations=0,lastConfirmed,className,actions}:PlaceSummaryProps){
-  const lastLine=lastConfirmedText(confirmations,lastConfirmed);
-  // Só o título divide a linha com o status; subtítulo e confirmação usam a largura toda.
+export function PlaceSummary({title,subtitle,status="safe",statusLabel,confirmations=0,lastConfirmed,className,actions,showMeta=true}:PlaceSummaryProps){
+  // Só o título divide a linha com o status; subtítulo e confirmação usam a largura toda. O nome nunca é cortado.
   return <div className={cn("min-w-0",className)}>
-    {/* (09/12) Dentro do painel do celular, ao rolar, subtítulo e confirmação recolhem com transição suave
-        (altura + opacidade, 200ms, ease-out forte). O nome nunca é cortado: continua quebrando em linhas.
-        Com "reduzir movimento" ligado no sistema, só a opacidade muda; a altura troca sem animação. */}
     <div className="flex items-start gap-3"><h2 className="min-w-0 flex-1 break-words font-sans text-title leading-body font-semibold">{title}</h2><div className="flex shrink-0 items-center gap-2"><StatusChip variant={status}>{statusLabel}</StatusChip>{actions}</div></div>
-    <div className="grid grid-rows-[1fr] opacity-100 transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-[opacity] group-data-[scrolled=true]/sheet:grid-rows-[0fr] group-data-[scrolled=true]/sheet:opacity-0">
-      <div className="min-h-0 overflow-hidden">
-        <p className="mt-1 font-sans text-subtitle leading-subtitle font-regular text-muted-foreground">{subtitle}</p>
-        {lastLine&&<LastConfirmedLine text={lastLine}/>}
-      </div>
-    </div>
+    {showMeta&&<PlaceMeta className="mt-1" subtitle={subtitle} confirmations={confirmations} {...(lastConfirmed?{lastConfirmed}:{})}/>}
   </div>;
 }
 
