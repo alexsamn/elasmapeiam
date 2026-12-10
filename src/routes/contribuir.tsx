@@ -45,9 +45,9 @@ function Contribuir() {
           <Link to="/" aria-label="Voltar ao mapa" className="flex size-11 items-center justify-center rounded-pill hover:bg-hover focus-visible:outline-2 focus-visible:outline-preto">
             <Icon name="ArrowRight" className="rotate-180" />
           </Link>
-          <h1 className="font-sans text-title leading-body font-semibold">{lugar ? lugar.title : carregando ? "Contribuir" : "Sugerir lugar"}</h1>
+          <div className="min-w-0"><h1 className="font-sans text-title leading-body font-semibold">{lugar ? lugar.title : carregando ? "Contribuir" : "Sugerir lugar"}</h1>{lugar && <p className="font-sans text-subtitle leading-subtitle text-muted-foreground">{lugar.type} · {lugar.bairro}</p>}</div>
         </header>
-        {carregando ? <Skeleton className="h-96" /> : <AvaliarForm lugar={lugar} onSent={() => setEnviado(true)} />}
+        {carregando ? <Skeleton className="h-96" /> : <AvaliarForm lugar={lugar} naPagina onSent={() => setEnviado(true)} />}
       </div>
 
       {enviado && (

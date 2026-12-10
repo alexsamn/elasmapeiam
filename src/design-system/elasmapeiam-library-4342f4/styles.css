@@ -241,7 +241,10 @@
 .sheet-handle {width:36px;height:4px;}
 /* (10/12) O painel anima o deslocamento (transform) pelo JS do BottomSheet, não a altura. */
 .system-modal {width:568px;max-width:calc(100% - 80px);max-height:calc(100dvh - 80px);margin:auto;padding:32px;border-radius:var(--radius-large);border:1px solid var(--border);background:var(--card);color:var(--foreground);}
-.system-modal[data-size="large"] {width:780px;} .system-modal::backdrop {background:color-mix(in srgb,var(--preto) 40%,transparent);}
+.system-modal[data-size="large"] {width:780px;}
+/* (10/12) O Chrome dá foco à própria janela ao abrir e desenhava um contorno preto em volta dela. O foco dos campos continua visível. */
+.system-modal:focus,.system-modal:focus-visible {outline:none;}
+ .system-modal::backdrop {background:color-mix(in srgb,var(--preto) 40%,transparent);}
 @media(max-width:767px) {.system-modal {max-width:100%;width:100%;height:calc(100dvh - 80px);max-height:none;margin:80px 0 0;padding:24px 24px calc(24px + env(safe-area-inset-bottom));border-radius:var(--radius-card) var(--radius-card) 0 0;} }
 
 /* Shared marker geometry; colors inherit the consumer's canonical tokens. */

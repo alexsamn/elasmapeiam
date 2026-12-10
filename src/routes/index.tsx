@@ -242,8 +242,9 @@ function Index() {
   );
   const toastEl = (<>
     {toast && <Toast key={toast.key} open onOpenChange={open => { if (!open) setToast(null); }}>{toast.message}</Toast>}
-    <Modal open={avaliar !== null} onOpenChange={open => { if (!open) setAvaliar(null); }} size="large"
-      title={avaliar?.lugar ? avaliar.lugar.title : "Sugerir lugar"}>
+    {/* (10/12) Janela estreita (568px) no computador e título como o nome do lugar no card. */}
+    <Modal open={avaliar !== null} onOpenChange={open => { if (!open) setAvaliar(null); }} size="small" titleVariant="place"
+      title={avaliar?.lugar ? avaliar.lugar.title : "Sugerir lugar"} {...(avaliar?.lugar ? { subtitle: `${avaliar.lugar.type} · ${avaliar.lugar.bairro}` } : {})}>
       {avaliar && <AvaliarForm key={avaliar.key} lugar={avaliar.lugar}
         onSent={() => { setAvaliar(null); notify("Recebido! Sua contribuição aparece depois da revisão."); }} />}
     </Modal>
