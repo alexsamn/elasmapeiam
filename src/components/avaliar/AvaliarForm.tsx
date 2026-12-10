@@ -18,7 +18,7 @@ import {
 // Verde = funcionando, âmbar = ponto de atenção, vermelho = não dá (mesmas cores do card).
 const RESPOSTAS: { id: Resposta; label: string; icon: ReactNode }[] = [
   { id: "sim", label: "Sim", icon: <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--safe-dot)"/><path d="m8 12.5 2.5 2.5L16 9.5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg> },
-  { id: "ressalvas", label: "Sim, com ressalvas", icon: <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" fill="var(--unconfirmed-dot)"/><path d="M12 9v4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/><path d="M12 17h.01" stroke="#fff" strokeWidth="2.4" strokeLinecap="round"/></svg> },
+  { id: "ressalvas", label: "Com ressalvas", icon: <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" fill="var(--unconfirmed-dot)"/><path d="M12 9v4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/><path d="M12 17h.01" stroke="#fff" strokeWidth="2.4" strokeLinecap="round"/></svg> },
   { id: "nao", label: "Não", icon: <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--vermelho-forte)"/><path d="m9 9 6 6M15 9l-6 6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/></svg> },
 ];
 /** Gratuito e Pago saem dos chips e viram uma escolha única ("Custo"). */
@@ -35,6 +35,10 @@ const MOTIVOS: { id: MotivoNao; label: string }[] = [
 const legend = "mb-3 font-sans text-body leading-body font-semibold";
 const opcao =
   "relative flex min-h-12 cursor-pointer items-center gap-3 rounded-input border border-borda bg-branco px-4 py-2 font-sans text-body leading-body font-medium has-checked:border-[1.5px] has-checked:border-preto has-checked:bg-fundo has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-preto";
+
+/** Resposta lado a lado: ícone em cima, texto embaixo, 68px de altura. */
+const resposta3 =
+  "relative flex h-17 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-input border border-borda bg-branco px-1 text-center font-sans text-subtitle leading-subtitle font-medium transition-transform duration-160 ease-out-strong active:scale-[0.97] has-checked:border-[1.5px] has-checked:border-preto has-checked:bg-fundo has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-preto";
 
 export interface AvaliarFormProps {
   /** Lugar do mapa. Sem lugar, é uma sugestão de lugar novo. (O tipo e o bairro aparecem no cabeçalho da janela.) */
@@ -84,12 +88,13 @@ export function AvaliarForm({ lugar, onSent, naPagina = false }: AvaliarFormProp
 
       <fieldset>
         <legend className={legend}>Dá pra parar a bike aqui?</legend>
-        <div className="flex flex-col gap-2">
+        {/* (10/12) As 3 respostas lado a lado (ícone em cima): a janela cabe sem rolar numa tela comum. */}
+        <div className="grid grid-cols-3 gap-2">
           {RESPOSTAS.map(o => (
-            <label key={o.id} className={`${opcao} w-full`}>
+            <label key={o.id} className={resposta3}>
               <input type="radio" name="resposta" value={o.id} checked={resposta === o.id}
                 onChange={() => { setResposta(o.id); if (o.id !== "nao") setMotivo(null); else setPilulas([]); }} className="sr-only" />
-              {o.icon}{o.label}
+              {o.icon}{o.id === "ressalvas" ? <><span className="md:hidden">{o.label}</span><span className="hidden md:inline">Sim, com ressalvas</span></> : o.label}
             </label>
           ))}
         </div>
@@ -148,8 +153,11 @@ export function AvaliarForm({ lugar, onSent, naPagina = false }: AvaliarFormProp
         <label htmlFor={ids.comentario} className="block font-sans text-subtitle leading-subtitle font-semibold">
           Quer contar mais? <span className="font-normal text-muted-foreground">(opcional)</span>
         </label>
-        <Textarea id={ids.comentario} value={comentario} maxLength={COMENTARIO_MAX} rows={4}
-          aria-describedby={ids.contador} onChange={e => setComentario(e.target.value)}
+        {/* (10/12) Começa com 2 linhas e cresce enquanto a pessoa escreve (até ~8 linhas, depois rola). */}
+        <Textarea id={ids.comentario} value={comentario} maxLength={COMENTARIO_MAX} rows={2}
+          className="min-h-18 max-h-60 resize-none overflow-y-auto"
+          aria-describedby={ids.contador}
+          onChange={e => { setComentario(e.target.value); const t = e.currentTarget; t.style.height = "auto"; t.style.height = `${t.scrollHeight + 2}px`; }}
           placeholder="Horário que lota, onde fica a entrada, o que levar…" />
         <div className="flex items-start justify-between gap-3 font-sans text-chip leading-chip text-muted-foreground">
           <p>Não escreva nomes de pessoas, telefones ou placas.</p>
