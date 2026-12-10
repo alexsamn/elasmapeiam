@@ -40,7 +40,7 @@ function Contribuir() {
 
   return (
     <main className="min-h-dvh bg-fundo text-foreground">
-      <div className="mx-auto flex w-full max-w-130 flex-col gap-6 px-4 py-6">
+      <div className="mx-auto flex w-full max-w-130 flex-col gap-6 px-4 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
         <header className="flex items-center gap-3">
           <Link to="/" aria-label="Voltar ao mapa" className="flex size-11 items-center justify-center rounded-pill hover:bg-hover focus-visible:outline-2 focus-visible:outline-preto">
             <Icon name="ArrowRight" className="rotate-180" />

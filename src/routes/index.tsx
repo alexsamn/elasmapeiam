@@ -82,14 +82,9 @@ function Index() {
     const measure = () => setTopBarH(Math.ceil(el.getBoundingClientRect().height) + 8);
     measure(); const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect();
   }, [desktop]);
+  // (10/12) O painel avisa a altura final assim que começa a se mexer: o mapa e o "Sugerir lugar" andam junto com ele,
+  // em vez de esperar o painel parar e pular depois.
   const [sheetH, setSheetH] = useState(136);
-  useEffect(() => {
-    const el = sheetRef.current; if (!el) return;
-    const measure = () => { const parent = el.offsetParent?.getBoundingClientRect(); const r = el.getBoundingClientRect(); setSheetH(Math.max(0, (parent?.bottom ?? window.innerHeight) - r.top)); };
-    measure(); const ro = new ResizeObserver(measure); ro.observe(el);
-    el.addEventListener("transitionend", measure); return () => { ro.disconnect(); el.removeEventListener("transitionend", measure); };
-  }, []);
-  useEffect(() => { const t = setTimeout(() => sheetRef.current && setSheetH(Math.max(0, (sheetRef.current.offsetParent?.getBoundingClientRect().bottom ?? 0) - sheetRef.current.getBoundingClientRect().top)), 350); return () => clearTimeout(t); }, [snap]);
 
   useEffect(() => { let alive = true; fetchPlaces().then(r => { if (!alive) return; setAllPlaces(r.places); setLoadError(r.source === "error"); setLoading(false); }); return () => { alive = false; }; }, []);
 
@@ -207,7 +202,7 @@ function Index() {
       {point && addr.status === "idle" && (
         <div className="flex items-center gap-2 self-start rounded-pill border border-borda bg-branco py-1 pl-3 pr-1 font-sans text-chip leading-chip text-foreground">
           <Icon name="MapPin" className="size-4 shrink-0" /><span className="max-w-60 truncate">{point.label}</span>
-          <button type="button" aria-label="Limpar endereço buscado" onClick={clearPoint} className="flex size-8 items-center justify-center rounded-pill hover:bg-fundo"><Icon name="X" className="size-4" /></button>
+          <button type="button" aria-label="Limpar endereço buscado" onClick={clearPoint} className="flex size-8 items-center justify-center rounded-pill transition-transform duration-160 ease-out-strong active:scale-[0.97] hover:bg-fundo"><Icon name="X" className="size-4" /></button>
         </div>
       )}
     </div>
@@ -266,7 +261,7 @@ function Index() {
   const relatosInfoButton = (
     <button type="button" aria-label="Sobre as informações do mapa" title="Sobre as informações do mapa" aria-expanded={showRelatosNotice} aria-controls="aviso-relatos"
       onClick={() => setShowRelatosNotice(v => !v)}
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-pill text-muted-foreground hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-preto">
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-pill text-muted-foreground transition-transform duration-160 ease-out-strong active:scale-[0.97] hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-preto">
       <Icon name="Info" className="size-4" />
     </button>
   );
@@ -307,7 +302,8 @@ function Index() {
         </Suspense>
       </ClientOnly>
 
-      <div ref={topBarRef} className="absolute inset-x-0 top-0 z-10 flex flex-col gap-3 pt-4 pointer-events-none [&>*]:pointer-events-auto">
+      {/* (10/12) No app instalado no iPhone, a busca fica abaixo do entalhe/relógio. */}
+      <div ref={topBarRef} className="absolute inset-x-0 top-0 z-10 flex flex-col gap-3 pt-[max(16px,env(safe-area-inset-top))] pointer-events-none [&>*]:pointer-events-auto">
         <div className="px-4">{searchBox}</div>
         {geoDenied && (
           <div className="px-4">
@@ -318,9 +314,10 @@ function Index() {
         )}
       </div>
 
-      {mapActions(`absolute right-4 z-10 ${snap === "full" ? "hidden" : ""}`, { bottom: sheetH + 16 })}
+      {/* (10/12) Sobe e desce junto com o painel (mesma curva e tempo), por transform. */}
+      {mapActions(`absolute bottom-0 right-4 z-10 transition-transform duration-400 ease-drawer motion-reduce:transition-none ${snap === "full" ? "invisible" : ""}`, { transform: `translateY(${-(sheetH + 16)}px)` })}
 
-      <BottomSheet ref={sheetRef} placement="static" snap={snap} onSnapChange={setSnap} label={selected ? selected.title : label} sortLabel={sortLabel} scrollResetKey={selectedId} topInset={topBarH} headerGap={selected ? "tight" : "default"} className="z-20 md:mx-auto md:max-w-120"
+      <BottomSheet ref={sheetRef} placement="static" snap={snap} onSnapChange={setSnap} onHeightChange={setSheetH} label={selected ? selected.title : label} sortLabel={sortLabel} scrollResetKey={selectedId} topInset={topBarH} headerGap={selected ? "tight" : "default"} className="z-20 md:mx-auto md:max-w-120"
         {...(selected ? { header: (
           <PlaceSummary title={selected.title} subtitle={subtitleFor(selected)} status={selected.status ?? statusForKind[selected.kind]} {...(selected.statusLabel ? { statusLabel: selected.statusLabel } : {})}
             confirmations={selected.confirmations} {...(selected.lastConfirmed ? { lastConfirmed: selected.lastConfirmed } : {})} showMeta={false}

@@ -2,7 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { Icon } from "./icon";
-const buttonVariants = cva("h-control rounded-pill px-6 py-0 inline-flex shrink-0 items-center justify-center gap-2 font-sans text-body leading-subtitle font-medium transition-colors focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-preto focus-visible:outline-offset-2 disabled:pointer-events-none disabled:text-muted-foreground", {
+const buttonVariants = cva("h-control rounded-pill px-6 py-0 inline-flex shrink-0 items-center justify-center gap-2 font-sans text-body leading-subtitle font-medium transition-[color,background-color,border-color,transform] duration-160 ease-out-strong active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-preto focus-visible:outline-offset-2 disabled:pointer-events-none disabled:text-muted-foreground", {
   variants: {
     variant: {
       primary: "bg-preto text-branco border border-preto hover:bg-primary-hover disabled:bg-borda disabled:border-borda",
@@ -19,7 +19,8 @@ const buttonVariants = cva("h-control rounded-pill px-6 py-0 inline-flex shrink-
   defaultVariants: { variant: "primary", iconTone: "rose" },
 });
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> { loading?: boolean }
-/** Pill action; icon and fab are circular and require a Portuguese aria-label. */
+/** Pill action; icon and fab are circular and require a Portuguese aria-label.
+ * (10/12) Encolhe 3% ao apertar (160ms): no celular não existe hover, é o sinal de que o toque foi recebido. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ className, variant = "primary", iconTone, loading = false, disabled, children, type = "button", ...props }, ref) => {
   return <button ref={ref} type={type} className={cn(buttonVariants({variant,iconTone}),className)} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>{loading && <span className="size-4 animate-spin rounded-pill border-2 border-current border-t-transparent" aria-hidden="true"/>}{children ?? (variant === "fab" ? <Icon name="Plus"/> : null)}</button>;
 });
