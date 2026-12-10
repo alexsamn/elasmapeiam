@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#F7B2BF"/>
+  <!-- (10/12) Paraciclo com a mesma proporção do pino do Paper -->
+  <g transform="translate(2 -2.5) scale(2.5)" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7.5 21V10.196a4.5 3.601 0 0 1 9 0V21"/><path d="M6 21h3"/><path d="M15 21h3"/>
+  </g>
+</svg>
