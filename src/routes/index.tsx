@@ -1,7 +1,7 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SearchBar, BottomSheet, Modal, PlaceCard, PlaceDetails, PlaceMeta, PlaceSummary, Button, Icon, Skeleton, InfoBanner, EmptyState, Toast, FixedNotice } from "@/design-system/elasmapeiam-library-4342f4";
-import { START_CENTER, START_LABEL, statusForKind, placeSubtitle, distanceMeters, type Place } from "@/data/mock-places";
+import { START_CENTER, statusForKind, placeSubtitle, distanceMeters, formatDistance, type Place } from "@/data/mock-places";
 import { placesInArea, type Area } from "@/lib/area";
 import { fetchPlaces } from "@/data/places";
 import { APP_DESCRIPTION, pageTitle } from "@/config/app";
@@ -16,7 +16,6 @@ const PlacesMap = lazy(() => import("@/components/map/PlacesMap"));
 const active: Filter[] = ["parking"];
 
 /** Marca, neste navegador, que o aviso sobre as informações já apareceu uma vez. */
-const RELATOS_NOTICE_KEY = "elasmapeiam:aviso-relatos-visto";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -47,11 +46,6 @@ function Index() {
   const [locating, setLocating] = useState(false);
   const [geoDenied, setGeoDenied] = useState(false);
   const [showRelatosNotice, setShowRelatosNotice] = useState(false);
-  useEffect(() => {
-    try {
-      if (!localStorage.getItem(RELATOS_NOTICE_KEY)) { setShowRelatosNotice(true); localStorage.setItem(RELATOS_NOTICE_KEY, "1"); }
-    } catch { setShowRelatosNotice(true); }
-  }, []);
   const [center, setCenter] = useState({ position: START_CENTER, key: 0 });
   const [query, setQuery] = useState("");
   // Busca de endereço (Enter): resultados do Nominatim e o ponto escolhido.
@@ -99,7 +93,8 @@ function Index() {
   const nearSuffix = point ? "daqui" : "de você";
   const subtitleFor = (p: Place) => placeSubtitle(p, near, nearSuffix);
   const sorted = useMemo(() => [...places].sort((a, b) => distanceMeters(origin, a.position) - distanceMeters(origin, b.position)), [places, origin]);
-  const sortLabel = point ? `Perto de ${point.label}` : user ? "Perto de você" : `Perto da ${START_LABEL}`;
+  // (17/12) Na lista, sem tipo de vaga: só a distância, quando houver ponto de partida. O tipo aparece no card aberto.
+  const listSubtitleFor = (p: Place) => (near ? `${formatDistance(distanceMeters(near, p.position))} ${nearSuffix}` : "");
   const byName = query.trim().length > 0;
   const area = selectedId ? frozenArea : mapArea;
   const filteringByArea = !byName && area !== null;
@@ -110,7 +105,7 @@ function Index() {
   function select(id: string) { if (!selectedId) setFrozenArea(mapArea); setSelectedId(id); setSnap("half"); }
   function closePlace() { setSelectedId(null); setSnap("peek"); }
   // (09/12) X pequeno no canto do painel: círculo de 32px, área de toque de 44px.
-  const closeButton = <Button variant="icon" aria-label="Fechar e voltar à lista" title="Fechar" onClick={closePlace} className="relative size-8! bg-borda hover:bg-handle [&_svg]:size-4! after:absolute after:-inset-1.5 after:content-['']"><Icon name="X" /></Button>;
+  const closeButton = <Button variant="icon" aria-label="Fechar e voltar à lista" title="Fechar" onClick={closePlace} className="relative size-8! bg-nevoa hover:bg-tinta/8 [&_svg]:size-4! after:absolute after:-inset-1.5 after:content-['']"><Icon name="X" /></Button>;
   const selected = !desktop && selectedId ? places.find(p => p.id === selectedId) ?? null : null;
 
   function locate() {
@@ -153,14 +148,13 @@ function Index() {
   }
   function clearPoint() { setPoint(null); }
 
-  const resultRow = "flex min-h-11 w-full flex-col items-start justify-center gap-0.5 px-4 py-2 text-left font-sans hover:bg-fundo focus-visible:bg-fundo focus-visible:outline-none";
+  const resultRow = "flex min-h-11 w-full flex-col items-start justify-center gap-1 px-4 py-2 text-left font-sans hover:bg-nevoa focus-visible:bg-nevoa focus-visible:outline-none";
   // (07/12) "Minha localização" fica ao lado da busca: as duas ações respondem "onde estou / para onde vou".
-  // (07/12) Sem círculo girando: o botão fica lilás no toque (buscando) e continua lilás enquanto o mapa usa a sua posição.
-  // Lilás porque não tem outro significado no mapa (verde, azul, amarelo e vermelho são status; preto é o endereço buscado; rosa é ação).
+  // (17/12) Ativo = tinta (invertido), como o seu ponto no mapa. Sem lilás: só 5 cores.
   const usingLocation = locating || (user !== null && point === null);
   const locateButton = (
     <Button variant="icon" aria-label="Minha localização" title="Minha localização" aria-pressed={usingLocation} aria-busy={locating || undefined} onClick={locate}
-      className={`size-11! shrink-0 shadow-location transition-colors [&_svg]:size-5 ${usingLocation ? "bg-lilas-soft text-lilas-dot hover:bg-lilas-soft" : "bg-branco"}`}>
+      className={`size-12! shrink-0 shadow-location transition-colors [&_svg]:size-5 ${usingLocation ? "bg-tinta text-papel hover:bg-tinta/90" : "bg-papel"}`}>
       <LocateFixed size={20} strokeWidth={2} aria-hidden="true" />
     </Button>
   );
@@ -174,24 +168,24 @@ function Index() {
       </div>
       {addr.status === "idle" && query.trim().length >= 3 && (
         // Testadora buscou "Pedroso" e não viu nada: buscar endereço só acontecia com Enter.
-        <div className="overflow-hidden rounded-input border border-borda bg-branco shadow-map-chip">
+        <div className="overflow-hidden rounded-input border border-nevoa bg-papel shadow-map-chip">
           <button type="button" className={resultRow} onClick={() => void submitSearch()}>
-            <span className="flex items-center gap-2 text-body leading-body font-medium text-foreground"><Icon name="Search" className="size-4 shrink-0" />Buscar endereço “{query.trim()}”</span>
+            <span className="flex items-center gap-2 text-body leading-body font-medium text-tinta"><Icon name="Search" className="size-4 shrink-0" />Buscar endereço “{query.trim()}”</span>
           </button>
         </div>
       )}
       {addr.status !== "idle" && (
-        <div className="overflow-hidden rounded-input border border-borda bg-branco shadow-search" aria-live="polite">
-          {addr.status === "loading" && <p className="px-4 py-3 font-sans text-subtitle leading-subtitle text-muted-foreground">Procurando endereço…</p>}
-          {addr.status === "error" && <p className="px-4 py-3 font-sans text-subtitle leading-subtitle text-muted-foreground">Sem conexão com a busca de endereços. Tente de novo.</p>}
-          {addr.status === "done" && addr.results.length === 0 && <p className="px-4 py-3 font-sans text-subtitle leading-subtitle text-muted-foreground">Não achei esse endereço em São Paulo. Tente o nome completo da rua, ex.: Rua Pedroso de Morais.</p>}
+        <div className="overflow-hidden rounded-input border border-nevoa bg-papel shadow-search" aria-live="polite">
+          {addr.status === "loading" && <p className="px-4 py-3 font-sans text-subtitle leading-subtitle text-cinza">Procurando endereço…</p>}
+          {addr.status === "error" && <p className="px-4 py-3 font-sans text-subtitle leading-subtitle text-cinza">Sem conexão com a busca de endereços. Tente de novo.</p>}
+          {addr.status === "done" && addr.results.length === 0 && <p className="px-4 py-3 font-sans text-subtitle leading-subtitle text-cinza">Não achei esse endereço em São Paulo. Tente o nome completo da rua, ex.: Rua Pedroso de Morais.</p>}
           {addr.status === "done" && addr.results.length > 0 && (
-            <ul aria-label="Endereços encontrados" className="divide-y divide-borda">
+            <ul aria-label="Endereços encontrados" className="divide-y divide-nevoa">
               {addr.results.map(r => (
                 <li key={r.id}>
                   <button type="button" className={resultRow} onClick={() => chooseAddress(r)}>
-                    <span className="flex items-center gap-2 text-body leading-body font-medium text-foreground"><Icon name="MapPin" className="size-4 shrink-0" />{r.label}</span>
-                    {r.detail && <span className="pl-6 text-chip leading-chip text-muted-foreground">{r.detail}</span>}
+                    <span className="flex items-center gap-2 text-body leading-body font-medium text-tinta"><Icon name="MapPin" className="size-4 shrink-0" />{r.label}</span>
+                    {r.detail && <span className="pl-6 text-chip leading-chip text-cinza">{r.detail}</span>}
                   </button>
                 </li>
               ))}
@@ -200,9 +194,9 @@ function Index() {
         </div>
       )}
       {point && addr.status === "idle" && (
-        <div className="flex items-center gap-2 self-start rounded-pill border border-borda bg-branco py-1 pl-3 pr-1 font-sans text-chip leading-chip text-foreground">
+        <div className="flex items-center gap-2 self-start rounded-pill border border-nevoa bg-papel py-1 pl-3 pr-1 font-sans text-chip leading-chip text-tinta">
           <Icon name="MapPin" className="size-4 shrink-0" /><span className="max-w-60 truncate">{point.label}</span>
-          <button type="button" aria-label="Limpar endereço buscado" onClick={clearPoint} className="flex size-8 items-center justify-center rounded-pill transition-transform duration-160 ease-out-strong active:scale-[0.97] hover:bg-fundo"><Icon name="X" className="size-4" /></button>
+          <button type="button" aria-label="Limpar endereço buscado" onClick={clearPoint} className="flex size-8 items-center justify-center rounded-pill transition-transform duration-160 ease-out-strong active:scale-[0.97] hover:bg-nevoa"><Icon name="X" className="size-4" /></button>
         </div>
       )}
     </div>
@@ -222,13 +216,14 @@ function Index() {
           <EmptyState title="Nada por aqui" action={<></>}>{query.trim().length >= 3 ? "Nenhum bicicletário com esse nome. Para ir até um endereço, aperte Enter (ou Buscar no teclado)." : "Nenhum lugar corresponde aos filtros. Tente mudar a busca ou os filtros."}</EmptyState>
         ) : (
           // (08/12) Sem "Ver todos": a ciclista procura o destino dela, não a lista inteira.
-          <>{ordered.map(p => (
-            <PlaceCard key={p.id} ref={el => { if (el) cardRefs.current.set(p.id, el); else cardRefs.current.delete(p.id); }} title={p.title} subtitle={subtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})} address={p.address} {...(p.access ? { access: p.access } : {})} {...(p.bring ? { bring: p.bring } : {})} {...(p.hours ? { hours: p.hours } : {})}
+          // (17/12) Linhas com divisória numa superfície só, no lugar de um cartão por lugar.
+          <div className="divide-y divide-nevoa">{ordered.map(p => (
+            <PlaceCard key={p.id} ref={el => { if (el) cardRefs.current.set(p.id, el); else cardRefs.current.delete(p.id); }} title={p.title} subtitle={p.id === selectedId ? subtitleFor(p) : listSubtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})} address={p.address} {...(p.access ? { access: p.access } : {})} {...(p.bring ? { bring: p.bring } : {})} {...(p.hours ? { hours: p.hours } : {})}
               criteria={p.criteria} attention={p.attention ?? []}
               confirmations={p.confirmations} {...(p.lastConfirmed ? { lastConfirmed: p.lastConfirmed } : {})}
               onRoute={() => routeTo(p)} onShare={() => share(p)} actions={avaliarButton(p)}
               expanded={p.id === selectedId} onExpandedChange={open => (open ? select(p.id) : setSelectedId(null))} />
-          ))}</>
+          ))}</div>
         )}
   </>);
   const mapFallback = <Skeleton className="absolute inset-0 h-full rounded-none" />;
@@ -244,7 +239,7 @@ function Index() {
     {toast && <Toast key={toast.key} open onOpenChange={open => { if (!open) setToast(null); }}>{toast.message}</Toast>}
     {/* (10/12) Janela estreita (568px) no computador e título como o nome do lugar no card. */}
     <Modal open={avaliar !== null} onOpenChange={open => { if (!open) setAvaliar(null); }} size="small" titleVariant="place"
-      title={avaliar?.lugar ? avaliar.lugar.title : "Sugerir lugar"} {...(avaliar?.lugar ? { subtitle: `${avaliar.lugar.type} · ${avaliar.lugar.bairro}` } : {})}>
+      title={avaliar?.lugar ? avaliar.lugar.title : "Sugerir lugar"}>
       {avaliar && <AvaliarForm key={avaliar.key} lugar={avaliar.lugar}
         onSent={() => { setAvaliar(null); notify("Recebido! Sua contribuição aparece depois da revisão."); }} />}
     </Modal>
@@ -252,17 +247,16 @@ function Index() {
   // "Sugerir lugar" (antes era um + sem texto, que parecia "adicionar ponto"). A localização foi para perto da busca (07/12).
   const mapActions = (className: string, style?: CSSProperties) => (
     <div role="group" aria-label="Ações do mapa" className={`flex flex-col items-end gap-3 ${className}`} style={style}>
-      <Button variant="primary" onClick={openSuggest} className="h-10! gap-1.5 rounded-pill border-0 bg-rosa px-4 font-sans text-subtitle leading-subtitle text-preto shadow-fab hover:bg-accent-hover">
+      <Button variant="primary" onClick={openSuggest} className="h-10! gap-2 rounded-pill border-0 bg-tinta px-4 font-sans text-subtitle leading-subtitle font-semibold text-papel shadow-fab hover:bg-tinta/90">
         <Icon name="Plus" className="size-4" />Sugerir lugar
       </Button>
     </div>
   );
-  // (08/12) Aviso "informações enviadas por ciclistas": aberto só na primeira visita (sem botão);
-  // depois fica no ⓘ ao lado do título. A marca de "já viu" fica só neste navegador, sem dado pessoal.
+  // (17/12) Aviso "informações enviadas por ciclistas" só pelo ⓘ ao lado do título (não abre sozinho).
   const relatosInfoButton = (
     <button type="button" aria-label="Sobre as informações do mapa" title="Sobre as informações do mapa" aria-expanded={showRelatosNotice} aria-controls="aviso-relatos"
       onClick={() => setShowRelatosNotice(v => !v)}
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-pill text-muted-foreground transition-transform duration-160 ease-out-strong active:scale-[0.97] hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-preto">
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-pill text-cinza transition-transform duration-160 ease-out-strong active:scale-[0.97] hover:bg-nevoa focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta">
       <Icon name="Info" className="size-4" />
     </button>
   );
@@ -274,9 +268,9 @@ function Index() {
   if (desktop) {
     // (07/12) Sem o menu lateral (rail): "Explorar" era a única tela e "Sugerir lugar" já está no mapa.
     return (
-      <div className="relative flex h-dvh w-full overflow-hidden bg-fundo text-foreground">
-        <section aria-label={label} className="flex w-100 shrink-0 flex-col overflow-y-auto border-r border-borda bg-fundo px-4 py-6">
-          <header className="mb-5 flex flex-wrap items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-1"><h2 className="font-sans text-title leading-body font-semibold">{label}</h2>{relatosInfoButton}</div><span className="font-sans text-subtitle leading-subtitle text-muted-foreground">{sortLabel}</span></header>
+      <div className="relative flex h-dvh w-full overflow-hidden bg-nevoa text-tinta">
+        <section aria-label={label} className="flex w-100 shrink-0 flex-col overflow-y-auto border-r border-nevoa bg-papel px-6 py-6">
+          <header className="mb-2 flex flex-wrap items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-1"><h2 className="font-sans text-subtitle leading-subtitle font-semibold text-cinza">{label}</h2>{relatosInfoButton}</div></header>
           <div className="flex flex-col gap-3 [&>*]:shrink-0">
             {relatosNotice}
             {list}
@@ -296,7 +290,7 @@ function Index() {
   }
 
   return (
-    <main className="relative mx-auto h-dvh w-full max-w-md md:max-w-none overflow-hidden bg-fundo">
+    <main className="relative mx-auto h-dvh w-full max-w-md md:max-w-none overflow-hidden bg-nevoa">
       <ClientOnly fallback={mapFallback}>
         <Suspense fallback={mapFallback}>
           <PlacesMap places={places} selectedId={selectedId} onSelect={select} onMapClick={() => setSnap("peek")} center={center} searchPoint={point?.position ?? null} userPoint={user} bottomPadding={sheetH} topPadding={76} onAreaChange={setMapArea} fitAllKey={fitAllKey} />
@@ -318,16 +312,15 @@ function Index() {
       {/* (10/12) Sobe e desce junto com o painel (mesma curva e tempo), por transform. */}
       {mapActions(`absolute bottom-0 right-4 z-10 transition-transform duration-400 ease-drawer motion-reduce:transition-none ${snap === "full" ? "invisible" : ""}`, { transform: `translateY(${-(sheetH + 16)}px)` })}
 
-      <BottomSheet ref={sheetRef} placement="static" snap={snap} onSnapChange={setSnap} onHeightChange={setSheetH} label={selected ? selected.title : label} sortLabel={sortLabel} scrollResetKey={selectedId} topInset={topBarH} headerGap={selected ? "tight" : "default"} className="z-20 md:mx-auto md:max-w-120"
+      <BottomSheet ref={sheetRef} placement="static" snap={snap} onSnapChange={setSnap} onHeightChange={setSheetH} label={selected ? selected.title : label} scrollResetKey={selectedId} topInset={topBarH} headerGap={selected ? "tight" : "default"} className="z-20 md:mx-auto md:max-w-120"
         {...(selected ? { header: (
           <PlaceSummary title={selected.title} subtitle={subtitleFor(selected)} status={selected.status ?? statusForKind[selected.kind]} {...(selected.statusLabel ? { statusLabel: selected.statusLabel } : {})}
             confirmations={selected.confirmations} {...(selected.lastConfirmed ? { lastConfirmed: selected.lastConfirmed } : {})} showMeta={false}
             actions={closeButton} />
         ) } : { header: (
-          // Cabeçalho compacto (21/11): título e ordem numa linha, para o painel fechado ocupar menos mapa.
-          <header className="flex items-baseline justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-1"><h2 className="min-w-0 truncate font-sans text-body leading-body font-semibold">{label}</h2>{relatosInfoButton}</div>
-            <span className="shrink-0 font-sans text-chip leading-chip text-muted-foreground">{sortLabel}</span>
+          // (17/12) Só o título e o ⓘ: sem "Perto da Av. Paulista".
+          <header className="flex items-center gap-1">
+            <h2 className="min-w-0 truncate font-sans text-subtitle leading-subtitle font-semibold text-cinza">{label}</h2>{relatosInfoButton}
           </header>
         ) })}>
         {selected ? (<>
@@ -335,12 +328,13 @@ function Index() {
           <PlaceMeta subtitle={subtitleFor(selected)} status={selected.status ?? statusForKind[selected.kind]} {...(selected.statusLabel ? { statusLabel: selected.statusLabel } : {})} confirmations={selected.confirmations} {...(selected.lastConfirmed ? { lastConfirmed: selected.lastConfirmed } : {})} />
           <PlaceDetails criteria={selected.criteria} attention={selected.attention ?? []} address={selected.address} {...(selected.access ? { access: selected.access } : {})} {...(selected.bring ? { bring: selected.bring } : {})} {...(selected.hours ? { hours: selected.hours } : {})} confirmations={selected.confirmations}
             onRoute={() => routeTo(selected)} onShare={() => share(selected)} actions={avaliarButton(selected)} />
-          {visible.length > 1 && <h3 className="mt-4 font-sans text-title leading-body font-semibold">{filteringByArea ? "Outros nesta área" : "Outros bicicletários"}</h3>}
-          {visible.filter(p => p.id !== selected.id).map(p => (
-            <PlaceCard key={p.id} title={p.title} subtitle={subtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})}
+          {/* (17/12) Sem "Outros nesta área": uma faixa separa o lugar aberto da lista. */}
+          {visible.length > 1 && <hr aria-hidden="true" className="-mx-4 mt-2 border-0 border-t-8 border-nevoa" />}
+          <div className="divide-y divide-nevoa">{visible.filter(p => p.id !== selected.id).map(p => (
+            <PlaceCard key={p.id} title={p.title} subtitle={listSubtitleFor(p)} status={p.status ?? statusForKind[p.kind]} {...(p.statusLabel ? { statusLabel: p.statusLabel } : {})}
               confirmations={p.confirmations} {...(p.lastConfirmed ? { lastConfirmed: p.lastConfirmed } : {})}
               expanded={false} onExpandedChange={open => { if (open) select(p.id); }} />
-          ))}
+          ))}</div>
         </>) : (<>
           {relatosNotice}
           {list}

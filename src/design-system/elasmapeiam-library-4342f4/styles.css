@@ -22,7 +22,7 @@
   --color-criteria:var(--criteria); --color-disabled:var(--disabled); --color-disabled-foreground:var(--disabled-foreground);
   --color-fundo:var(--fundo); --color-borda:var(--borda);
   --color-vermelho:var(--vermelho); --color-vermelho-forte:var(--vermelho-forte); --color-alert:var(--alert);
-  --color-safe-tint:var(--safe-tint); --color-lilas-soft:var(--lilas-soft);
+  --color-safe-tint:var(--safe-tint); --color-papel:var(--papel); --color-nevoa:var(--nevoa); --color-cinza:var(--cinza); --color-tinta:var(--tinta); --color-ambar:var(--ambar); --color-lilas-soft:var(--lilas-soft);
   --color-rosa-soft:var(--rosa-soft); --color-lilas-dot:var(--lilas-dot); --color-error-soft:var(--error-soft); --color-hover:var(--hover);
   --color-accent-hover:var(--accent-hover); --color-error:var(--error); --color-skeleton:var(--skeleton);
   --color-handle:var(--handle); --color-checkbox-border:var(--checkbox-border);
@@ -30,7 +30,7 @@
   --radius-checkbox:var(--checkbox-radius); --radius-type:var(--type-radius);
   --radius-feedback:var(--type-radius);
   --color-feedback-muted:var(--feedback-muted);
-  --text-notice:13px; --leading-notice:20px;
+  --text-notice:14px; --leading-notice:20px;
   --text-empty:28px; --leading-empty:34px;
   --spacing-feedback-dot:14px; --spacing-feedback-icon:18px;
   --spacing-feedback-circle:28px; --spacing-error-circle:44px;
@@ -52,12 +52,12 @@
   --text-body:16px;
   --leading-body:24px;
   --text-place:20px; --leading-place:26px; /* (09/12) nome do lugar no card e no painel */
-  --text-title:18px;
-  --text-h1:24px;
-  --leading-h1:30px;
-  --text-display:32px;
+  --text-title:20px; --leading-title:26px;
+  --text-h1:28px;
+  --leading-h1:34px;
+  --text-display:28px;
   --font-weight-regular:400;
-  --font-weight-medium:500;
+  --font-weight-medium:600;
   --font-weight-semibold:600;
   --spacing-control:var(--control-height); --spacing-fab:var(--fab-size);
   --spacing-place-skeleton-title:200px;
@@ -67,98 +67,57 @@
   --spacing-2:8px;
   --spacing-3:12px;
   --spacing-4:16px;
-  --spacing-5:20px;
   --spacing-6:24px;
   --spacing-8:32px;
-  --spacing-10:40px;
   --spacing-12:48px;
-  --spacing-20:80px;
   --container-content:1280px;
 }
 :root {
-  /* Neutrals */
-  --foreground: #111111;
-  --muted-foreground: #6B6B6B;
-  --feedback-muted: #6B6B6B;
-  --fundo: #F5F5F3;
-  --borda: #E6E6E3;
-  --branco: #FFFFFF;
-  --preto: #000000;
+  /* (17/12) 6 tokens de cor. Nada no app usa outra cor.
+     Verde = dá pra parar aqui. Âmbar = ainda não se sabe / atenção. Erro e ação falam por ícone, peso e contraste. */
+  --papel: #FFFFFF;   /* superfícies: painel, card, campo, janela */
+  --nevoa: #EAE9E5;   /* fundo da página, pílulas, botões secundários, linhas */
+  --cinza: #656563;   /* texto de apoio, ícones, placeholder (4,8:1 na névoa, 5,8:1 no papel) */
+  --tinta: #151515;   /* texto, ação principal, seleção, você no mapa */
+  --verde: #1F6E4B;
+  --ambar: #8C5800;   /* não confirmado e pontos de atenção (4,9:1 na névoa, 6,0:1 no papel) */   /* funcionando (5,1:1 na névoa, 6,2:1 no papel) */
 
-  /* Palette */
-  --rosa: #F7B2BF;
-  --lilas: #D4B0E5;
-  --verde: #A7DBC4;
-  --azul: #AFC6E5;
-  --amarelo: #FADEB8;
-  --abacate: #ACBB69;
-  --vermelho: #F28B82;
-  --vermelho-forte: #C8372D;
-
-  /* Semantic — one meaning per color (07/12): verde funcionando, amarelo não confirmado, azul oficina,
-     vermelho perigo/erro, rosa só Sugerir lugar, lilás você/informação, preto estrutura, cinza neutro/fechado. */
-  --safe: var(--verde);          /* safe bike parking */
-  --shop: var(--azul);           /* recommended repair shop */
-  --unconfirmed: var(--amarelo); /* unconfirmed / pending confirmation */
-  --alert: var(--vermelho);      /* theft reports, aggregated areas only */
-  --accent: var(--rosa);         /* FAB, hover. Text on it always black */
-
-  /* Soft backgrounds (pre-mixed over white — replaces Paper's color-mix) */
-  --safe-soft: #D7EFE4;          /* chip "Seguro" (verde 45%) */
-  --safe-tint: #E5F4ED;          /* selected criterion / type (verde 30%) */
-  --shop-soft: #D7E5F3;          /* chip "Oficina indicada" (azul 45%) */
-  --unconfirmed-soft: #FBE8CD;   /* chip "Não confirmado" (amarelo 70%) */
-  --lilas-soft: #ECDBF3;         /* chip "Pendente" (lilás 45%) */
-  --rosa-soft: #FCE0E5;          /* icon button "Rota" (rosa 40%) */
-
-  /* Chip dots (strong versions) */
-  --safe-dot: #3E9E74;
-  --shop-dot: #4A73AD;
-  --unconfirmed-dot: #C98A2E;
-  --unconfirmed-text: #8A5A12;   /* texto e ícone de "Pontos de atenção" (5,9:1 no branco) */
-  --safe-text: #24704F;          /* (09/12) texto "Funcionando" no card (5,5:1 no fundo) */
-  --lilas-dot: #8B5BA8;
-
-  /* States */
-  --primary-hover: #262626;
-  --accent-hover: #E89AAA;
-  --error: #B3261E;
-  --error-soft: #FBDCDA;         /* fundo do alerta de erro (vermelho 30%) */
-  --hover: var(--fundo);         /* hover neutro de botões (antes rosa) */
-  --skeleton: #EEEEEC;
-  --handle: #C9C9C5;
-  --checkbox-border: #8A8A86;
-
-  /* Typography */
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: "Archivo Black", "Inter", sans-serif; /* splash, onboarding, empty states only */
-  --font-mono: "IBM Plex Mono", monospace;
-
+  /* Escala de tipo (17/12): 12 · 14 · 16 · 20 · 28. Pesos: 400 e 600. */
   --text-chip: 12px;      --leading-chip: 16px;
   --text-subtitle: 14px;  --leading-subtitle: 20px;
   --text-body: 16px;      --leading-body: 24px;
-  --text-title: 18px;     /* line-height 24px */
-  --text-h1: 24px;        --leading-h1: 30px;
-  --text-display: 32px;
+  --text-place: 20px;     --leading-place: 26px;
+  --text-display: 28px;   --leading-display-size: 34px;
 
+  /* Escala de espaço (17/12): 4 · 8 · 12 · 16 · 24 · 32 · 48. */
+  --spacing-1: 4px;  --spacing-2: 8px;  --spacing-3: 12px; --spacing-4: 16px;
+  --spacing-6: 24px; --spacing-8: 32px; --spacing-12: 48px;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Archivo Black", "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
   --font-weight-regular: 400;
-  --font-weight-medium: 500;
+  --font-weight-medium: 600;
   --font-weight-semibold: 600;
-
-  /* Spacing (4px base) */
-  --spacing-1: 4px;  --spacing-2: 8px;   --spacing-3: 12px;
-  --spacing-4: 16px; --spacing-5: 20px;  --spacing-6: 24px;
-  --spacing-8: 32px; --spacing-10: 40px; --spacing-12: 48px;
-  --spacing-20: 80px;
 
   /* Radius */
   --radius-input: 12px;
-  --radius-card: 24px;
+  --radius-card: 20px;
   --radius-pill: 999px;
-
-  /* Layout */
   --container-content: 1280px;
-  /* breakpoints: mobile 479px · tablet 768px · desktop 992px · wide 1440px */
+
+  /* Nomes antigos apontam para os 5 tokens (os componentes continuam com a mesma API). */
+  --foreground: var(--tinta); --muted-foreground: var(--cinza); --feedback-muted: var(--cinza);
+  --fundo: var(--nevoa); --borda: var(--nevoa); --branco: var(--papel); --preto: var(--tinta);
+  --rosa: var(--tinta); --lilas: var(--tinta); --azul: var(--nevoa); --amarelo: var(--ambar); --abacate: var(--verde);
+  --vermelho: var(--tinta); --vermelho-forte: var(--tinta);
+  --safe: var(--verde); --shop: var(--nevoa); --unconfirmed: var(--ambar); --alert: var(--tinta); --accent: var(--tinta);
+  --safe-soft: var(--nevoa); --safe-tint: var(--nevoa); --shop-soft: var(--nevoa); --unconfirmed-soft: var(--nevoa);
+  --lilas-soft: var(--nevoa); --rosa-soft: var(--nevoa); --error-soft: var(--nevoa);
+  --safe-dot: var(--verde); --shop-dot: var(--cinza); --unconfirmed-dot: var(--ambar); --unconfirmed-text: var(--ambar);
+  --safe-text: var(--verde); --lilas-dot: var(--tinta);
+  --primary-hover: var(--tinta); --accent-hover: var(--tinta); --error: var(--tinta);
+  --hover: var(--nevoa); --skeleton: var(--nevoa); --handle: var(--cinza); --checkbox-border: var(--cinza);
 }
 
 /* Compatibility roles preserve the current component API. */
@@ -170,20 +129,19 @@
   --pink-soft:var(--rosa-soft); --lilac-soft:var(--lilas-soft); --criteria:var(--safe-tint);
   --disabled:var(--borda); --disabled-foreground:var(--muted-foreground);
   --radius-small:var(--radius-input); --radius-medium:var(--radius-input); --radius-large:var(--radius-card);
-  --pill-radius:999px; --display-leading:38px; --label-leading:22px; --caption-leading:18px;
+  --pill-radius:999px; --display-leading:34px; --label-leading:22px; --caption-leading:18px;
   --font-body:var(--font-sans); --font-splash:var(--font-display); --font-code:var(--font-mono);
   --text-display-mobile:var(--text-display); --text-heading:var(--text-h1);
-  --shadow-soft:0 8px 24px #00000014;
+  --shadow-soft:0 8px 24px color-mix(in srgb,var(--tinta) 8%,transparent);
   --map-chip-shadow:0 2px 8px color-mix(in srgb,var(--preto) 8%,transparent);
   --fab-shadow:0 8px 24px color-mix(in srgb,var(--preto) 8%,transparent);
   --search-shadow:0 4px 16px color-mix(in srgb,var(--preto) 8%,transparent);
   --location-shadow:0 4px 16px color-mix(in srgb,var(--preto) 10%,transparent);
   --sheet-shadow:0 -8px 24px color-mix(in srgb,var(--preto) 8%,transparent);
-  --control-height:52px; --fab-size:56px; --pin-size:36px; --cluster-size:40px; --chip-height:28px; --filter-height:40px;
+  --control-height:48px; --fab-size:56px; --pin-size:36px; --cluster-size:40px; --chip-height:28px; --filter-height:40px;
   --checkbox-radius:6px; --type-radius:16px;
   --spacing:4px; --page-space:var(--spacing-12); --page-space-mobile:var(--spacing-6); --nav-width:232px; --content-width:var(--container-content);
 }
-.dark { --background:#171717; --foreground:#f4f4f2; --card:#202020; --secondary:#2c2c2c; --muted:#242424; --muted-foreground:#b0b0ad; --accent:var(--rosa); --border:#383838; --sidebar:#1c1c1c; --ring:var(--branco); --destructive:var(--error); }
 @layer base {
   * { border-color:var(--border); letter-spacing:0; }
   body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); font-size:var(--text-body); line-height:var(--leading-body); }
@@ -191,7 +149,7 @@
   /* (10/12) Toque longo não seleciona o texto do botão; sem espera de duplo toque. */
   button,[role="button"] { -webkit-user-select:none; user-select:none; touch-action:manipulation; }
   a:focus-visible { outline:2px solid var(--ring); outline-offset:4px; }
-  ::selection { background:var(--rosa); color:var(--preto); }
+  ::selection { background:var(--nevoa); color:var(--tinta); }
 }
 .system-switch::before { content:""; display:block; height:calc(100% - var(--spacing)); aspect-ratio:1; border-radius:var(--radius-pill); background:var(--card); margin:calc(var(--spacing)/2); transition:transform 150ms ease; }
 .system-switch:checked::before { transform:translateX(100%); background:var(--preto); }
@@ -203,7 +161,7 @@
 .display-title { font-family:var(--font-display); font-size:var(--text-display); line-height:var(--display-leading); font-weight:var(--font-weight-regular); }
 .page-title { font-family:var(--font-display); font-size:var(--text-h1); line-height:var(--leading-h1); font-weight:var(--font-weight-regular); }
 .caption { font-family:var(--font-sans); font-size:var(--text-chip); line-height:var(--caption-leading); color:var(--muted-foreground); }
-.preview-pattern { background-color:var(--muted); background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px); background-size:calc(var(--spacing)*6) calc(var(--spacing)*6); }
+.preview-pattern { background-color:var(--nevoa); }
 .brand-art { display:grid; grid-template-columns:repeat(6,1fr); height:calc(var(--spacing)*42); align-items:center; overflow:hidden; }
 .brand-art .petal { aspect-ratio:1; width:calc(100% + var(--spacing)*3); border-radius:var(--radius-pill); margin-left:calc(var(--spacing)*-1.5); }
 .specimen-focus { outline:2px solid var(--ring); outline-offset:3px; }
@@ -250,12 +208,13 @@
 /* Shared marker geometry; colors inherit the consumer's canonical tokens. */
 :root { --marker-stroke:1.5px; --marker-selected-stroke:3px; --marker-selected-scale:1.2; --marker-cluster-border:2px; --marker-cluster-shadow:0 2px 8px color-mix(in srgb,var(--preto) 15%,transparent); }
 .marker-svg { display:block; overflow:visible; width:var(--pin-size); height:44px; transform-origin:50% 100%; }
-.marker-shape { fill:var(--safe); stroke:var(--foreground); stroke-width:var(--marker-stroke); }
+.marker-shape { fill:var(--safe); stroke:var(--papel); stroke-width:var(--marker-stroke); }
 .marker-svg[data-kind="repair_shop"] .marker-shape {fill:var(--shop);}
-.marker-svg[data-kind="unconfirmed"] .marker-shape {fill:var(--unconfirmed);stroke-dasharray:3 2.5;}
-.marker-glyph {color:var(--foreground);}
+.marker-svg[data-kind="unconfirmed"] .marker-shape {fill:var(--unconfirmed);stroke:var(--papel);stroke-dasharray:3 2.5;}
+.marker-glyph {color:var(--papel);}
+.marker-svg[data-kind="repair_shop"] .marker-glyph {color:var(--tinta);}
 .marker-svg[data-selected="true"] {scale:var(--marker-selected-scale);}
-.marker-svg[data-selected="true"] .marker-shape {stroke:var(--preto);stroke-width:var(--marker-selected-stroke);stroke-dasharray:none;}
+.marker-svg[data-selected="true"] .marker-shape {stroke:var(--tinta);stroke-width:var(--marker-selected-stroke);stroke-dasharray:none;}
 .cluster-svg {display:block;width:var(--cluster-size);height:var(--cluster-size);border-radius:var(--radius-pill);box-shadow:var(--marker-cluster-shadow);}
 .cluster-svg circle {fill:var(--preto);stroke:var(--branco);stroke-width:var(--marker-cluster-border);}
 .cluster-svg text {fill:var(--branco);font-family:var(--font-sans);font-size:var(--text-subtitle);font-weight:var(--font-weight-semibold);}

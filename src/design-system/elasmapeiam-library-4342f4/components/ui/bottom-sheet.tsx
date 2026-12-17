@@ -118,13 +118,13 @@ export const BottomSheet=forwardRef<HTMLDivElement,BottomSheetProps>(({snap="pee
   function cycle(){ onSnapChange?.(snap==="peek"?"half":snap==="half"?"full":"half"); }
 
   return <section ref={sheet} aria-label={label} data-snap={snap} data-placement={placement} data-dragging={dragH!==null||undefined}
-    className={cn("sheet bg-fundo text-foreground flex flex-col overflow-hidden",className)}
+    className={cn("sheet bg-papel text-tinta flex flex-col overflow-hidden",className)}
     style={{...style,touchAction:snap==="peek"?"none":"auto"}}
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{drag.current=null;setDragH(null);}} {...props}>
     <div ref={top} className={cn("shrink-0 px-4 pt-2 touch-none select-none",headerGap==="tight"?"pb-1":"pb-3")}>
       {/* (09/12) Topo mais curto: alça com 24px de altura (alvo mínimo de toque) e 4px até o conteúdo. */}
-      <div className="mb-1 flex justify-center">{onSnapChange?<Button variant="secondary" aria-label="Alterar altura do painel" title="Alterar altura do painel" onClick={cycle} onKeyDown={event=>{if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();onSnapChange(SNAPS[Math.max(0,Math.min(2,SNAPS.indexOf(snap)+(event.key==="ArrowUp"?1:-1)))]);}}} className="h-6! w-16 rounded-input border-0 bg-transparent px-0 hover:bg-transparent"><span className="sheet-handle rounded-pill bg-handle"/></Button>:<span aria-hidden="true" className="sheet-handle rounded-pill bg-handle"/>}</div>
-      {header??<header className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-sans text-title leading-body font-semibold">{label}</h2><span className="font-sans text-subtitle leading-subtitle text-muted-foreground">{sortLabel}</span></header>}
+      <div className="mb-1 flex justify-center">{onSnapChange?<Button variant="secondary" aria-label="Alterar altura do painel" title="Alterar altura do painel" onClick={cycle} onKeyDown={event=>{if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();onSnapChange(SNAPS[Math.max(0,Math.min(2,SNAPS.indexOf(snap)+(event.key==="ArrowUp"?1:-1)))]);}}} className="h-6! w-16 rounded-input border-0 bg-transparent px-0 hover:bg-transparent"><span className="sheet-handle rounded-pill bg-cinza"/></Button>:<span aria-hidden="true" className="sheet-handle rounded-pill bg-cinza"/>}</div>
+      {header??<header className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-sans text-title leading-title font-semibold">{label}</h2><span className="font-sans text-subtitle leading-subtitle text-cinza">{sortLabel}</span></header>}
     </div>
     <div ref={body} className={cn("sheet-body min-h-0 flex-1 px-4",snap!=="peek"&&dragH===null?"overflow-y-auto overscroll-contain":"overflow-hidden")}>
       <div className="flex flex-col gap-3 pb-[calc(24px+env(safe-area-inset-bottom))] [&>*]:shrink-0">{children}</div>

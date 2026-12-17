@@ -39,13 +39,13 @@ function Contribuir() {
   }, [lugarId]);
 
   return (
-    <main className="min-h-dvh bg-fundo text-foreground">
+    <main className="min-h-dvh bg-papel text-tinta">
       <div className="mx-auto flex w-full max-w-130 flex-col gap-6 px-4 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
         <header className="flex items-center gap-3">
-          <Link to="/" aria-label="Voltar ao mapa" className="flex size-11 items-center justify-center rounded-pill hover:bg-hover focus-visible:outline-2 focus-visible:outline-preto">
+          <Link to="/" aria-label="Voltar ao mapa" className="flex size-12 items-center justify-center rounded-pill hover:bg-nevoa focus-visible:outline-2 focus-visible:outline-tinta">
             <Icon name="ArrowRight" className="rotate-180" />
           </Link>
-          <div className="min-w-0"><h1 className="font-sans text-title leading-body font-semibold">{lugar ? lugar.title : carregando ? "Contribuir" : "Sugerir lugar"}</h1>{lugar && <p className="font-sans text-subtitle leading-subtitle text-muted-foreground">{lugar.type} · {lugar.bairro}</p>}</div>
+          <div className="min-w-0"><h1 className="font-sans text-title leading-title font-semibold">{lugar ? lugar.title : carregando ? "Contribuir" : "Sugerir lugar"}</h1></div>
         </header>
         {carregando ? <Skeleton className="h-96" /> : <AvaliarForm lugar={lugar} naPagina onSent={() => setEnviado(true)} />}
       </div>

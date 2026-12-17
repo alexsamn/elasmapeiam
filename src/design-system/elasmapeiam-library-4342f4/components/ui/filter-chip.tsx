@@ -16,14 +16,14 @@ export const FilterChip = forwardRef<HTMLButtonElement, FilterChipProps>(
     const [internalSelected, setInternalSelected] = useState(defaultSelected);
     const active = selected ?? internalSelected;
     return <Button ref={ref} variant="secondary" aria-pressed={active}
-      className={cn("border-transparent bg-transparent text-foreground hover:bg-muted disabled:bg-borda filter-chip h-10! min-h-10 shrink-0 gap-1.5 rounded-pill border px-3.5 py-0 font-sans text-subtitle leading-subtitle font-medium whitespace-nowrap", active ? "border-preto bg-preto text-branco hover:bg-preto" : "border-borda bg-branco text-foreground hover:bg-branco", surface === "map" && "shadow-map-chip", className)}
+      className={cn("border-transparent bg-transparent text-tinta hover:bg-nevoa disabled:bg-nevoa filter-chip h-10! min-h-10 shrink-0 gap-2 rounded-pill border px-3 py-0 font-sans text-subtitle leading-subtitle font-medium whitespace-nowrap", active ? "border-tinta bg-tinta text-papel hover:bg-tinta" : "border-nevoa bg-papel text-tinta hover:bg-papel", surface === "map" && "shadow-map-chip", className)}
       onClick={event => {
         onClick?.(event);
         if (event.defaultPrevented) return;
         if (selected === undefined) setInternalSelected(!active);
         onSelectedChange?.(!active);
       }} {...props}>
-      <Icon name={variant === "alert" ? "TriangleAlert" : icon} className={cn("size-4.5", active ? "text-branco" : variant === "alert" ? "text-vermelho-forte" : "text-foreground")} />
+      <Icon name={variant === "alert" ? "TriangleAlert" : icon} className={cn("size-4.5", active ? "text-papel" : variant === "alert" ? "text-tinta" : "text-tinta")} />
       {children}
     </Button>;
   },

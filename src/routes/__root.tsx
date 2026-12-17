@@ -17,7 +17,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 function NotFoundComponent() {
   const router = useRouter();
   return (
-    <main className="flex min-h-screen items-center justify-center bg-fundo px-4">
+    <main className="flex min-h-screen items-center justify-center bg-nevoa px-4">
       <EmptyState
         title="Página não encontrada"
         className="max-w-md"
@@ -37,7 +37,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-fundo px-4">
+    <main className="flex min-h-screen items-center justify-center bg-nevoa px-4">
       <ErrorState
         title="Esta página não carregou"
         className="max-w-md"

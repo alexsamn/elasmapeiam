@@ -125,13 +125,14 @@ describe("o que levar: documento com um nome só (09/12)", () => {
 });
 
 describe("linha de status do card (09/12)", () => {
-  it("funcionando mostra há quanto tempo; não confirmado só o status; fechado diz 'informado'", async () => {
+  it("(17/12) status + há quanto tempo, sem 'confirmado'; não confirmado só o status; tipo vai no fim", async () => {
     const { renderToStaticMarkup } = await import("react-dom/server");
     const { createElement } = await import("react");
     const { StatusLine } = await import("@/design-system/elasmapeiam-library-4342f4/components/ui/place-card");
     const html = (p: Record<string, unknown>) => renderToStaticMarkup(createElement(StatusLine, p)).replace(/<[^>]+>/g, "");
-    expect(html({ status: "safe", statusLabel: "Funcionando", lastConfirmed: "Confirmado há 3 meses" })).toBe("Funcionando · confirmado há 3 meses");
+    expect(html({ status: "safe", statusLabel: "Funcionando", lastConfirmed: "Confirmado há 3 meses" })).toBe("Funcionando · há 3 meses");
     expect(html({ status: "unconfirmed", statusLabel: "Não confirmado", lastConfirmed: "Confirmado há 3 meses" })).toBe("Não confirmado");
-    expect(html({ status: "closed", statusLabel: "Fechado", lastConfirmed: "Confirmado há 2 dias" })).toBe("Fechado · informado há 2 dias");
+    expect(html({ status: "closed", statusLabel: "Fechado", lastConfirmed: "Confirmado há 2 dias" })).toBe("Fechado · há 2 dias");
+    expect(html({ status: "safe", statusLabel: "Funcionando", lastConfirmed: "Confirmado há 1 semana", extra: "Estacionamento" })).toBe("Funcionando · há 1 semana · Estacionamento");
   });
 });
