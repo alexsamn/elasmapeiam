@@ -74,7 +74,7 @@
 }
 :root {
   /* (18/12) 7 tokens de cor. Nada no app usa outra cor.
-     Verde = dá pra parar. Âmbar = ainda não se sabe / atenção. Vermelho = não dá (fechado, "Não").
+     Verde = dá pra parar. Não confirmado = sem cor (pino branco tracejado). Âmbar = ponto de atenção. Vermelho = não dá (fechado, "Não").
      Âmbar e vermelho só em pino, ícone e bolinha: o texto ao lado fica em tinta. */
   --papel: #FFFFFF;   /* superfícies: painel, card, campo, janela */
   --nevoa: #EAE9E5;   /* fundo da página, pílulas, botões secundários, linhas */
@@ -111,9 +111,9 @@
   /* Nomes antigos apontam para os 5 tokens (os componentes continuam com a mesma API). */
   --foreground: var(--tinta); --muted-foreground: var(--cinza); --feedback-muted: var(--cinza);
   --fundo: var(--nevoa); --borda: var(--nevoa); --branco: var(--papel); --preto: var(--tinta);
-  --rosa: var(--tinta); --lilas: var(--tinta); --azul: var(--nevoa); --amarelo: var(--ambar); --abacate: var(--verde);
+  --rosa: var(--tinta); --lilas: var(--tinta); --azul: var(--nevoa); --amarelo: var(--papel); --abacate: var(--verde);
   --vermelho-forte: var(--vermelho);
-  --safe: var(--verde); --shop: var(--nevoa); --unconfirmed: var(--ambar); --alert: var(--tinta); --accent: var(--tinta);
+  --safe: var(--verde); --shop: var(--nevoa); --unconfirmed: var(--papel); --alert: var(--tinta); --accent: var(--tinta);
   --safe-soft: var(--nevoa); --safe-tint: var(--nevoa); --shop-soft: var(--nevoa); --unconfirmed-soft: var(--nevoa);
   --lilas-soft: var(--nevoa); --rosa-soft: var(--nevoa); --error-soft: var(--nevoa);
   --safe-dot: var(--verde); --shop-dot: var(--cinza); --unconfirmed-dot: var(--ambar); --unconfirmed-text: var(--tinta);
@@ -212,7 +212,7 @@
 .marker-svg { display:block; overflow:visible; width:var(--pin-size); height:44px; transform-origin:50% 100%; }
 .marker-shape { fill:var(--safe); stroke:var(--papel); stroke-width:var(--marker-stroke); }
 .marker-svg[data-kind="repair_shop"] .marker-shape {fill:var(--shop);}
-.marker-svg[data-kind="unconfirmed"] .marker-shape {fill:var(--unconfirmed);stroke:var(--papel);stroke-dasharray:3 2.5;}
+.marker-svg[data-kind="unconfirmed"] .marker-shape {fill:var(--unconfirmed);stroke:var(--tinta);stroke-dasharray:3 2.5;}
 .marker-glyph {color:var(--papel);}
 .marker-svg[data-kind="closed"] .marker-shape {fill:var(--vermelho);}
 .marker-svg[data-kind="unconfirmed"] .marker-glyph,.marker-svg[data-kind="repair_shop"] .marker-glyph {color:var(--tinta);}

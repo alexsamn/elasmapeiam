@@ -231,7 +231,7 @@ function Index() {
   const map = (
     <ClientOnly fallback={mapFallback}>
       <Suspense fallback={mapFallback}>
-        <PlacesMap places={places} selectedId={selectedId} onSelect={select} center={center} searchPoint={point?.position ?? null} userPoint={user} bottomPadding={desktop ? 0 : sheetH} topPadding={76} onAreaChange={setMapArea} fitAllKey={fitAllKey} />
+        <PlacesMap places={places} selectedId={selectedId} onSelect={select} onMapClick={() => setSelectedId(null)} center={center} searchPoint={point?.position ?? null} userPoint={user} bottomPadding={desktop ? 0 : sheetH} topPadding={76} onAreaChange={setMapArea} fitAllKey={fitAllKey} />
       </Suspense>
     </ClientOnly>
   );

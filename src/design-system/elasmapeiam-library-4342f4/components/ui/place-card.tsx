@@ -104,7 +104,7 @@ export function PlaceDetails({criteria=[],attention=[],address,access,bring,hour
 }
 
 /** Cor do texto de cada status: verde funcionando, âmbar não confirmado, cinza fechado. */
-const statusTextColor:Record<PlaceStatus,string>={safe:"text-verde",unconfirmed:"text-tinta",closed:"text-tinta",shop:"text-tinta",alert:"text-tinta"};
+const statusTextColor:Record<PlaceStatus,string>={safe:"text-verde",unconfirmed:"text-cinza",closed:"text-tinta",shop:"text-tinta",alert:"text-tinta"};
 
 /**
  * (09/12) Linha do status, inspirada na hierarquia "Aberto · Fecha 22:00": status em texto colorido + há quanto tempo.
@@ -115,7 +115,7 @@ export function StatusLine({status="safe",statusLabel,lastConfirmed,extra,classN
   // (17/12) "há 1 semana" sem "confirmado": ao lado do status, a palavra não acrescenta nada.
   const when=status==="unconfirmed"||!lastConfirmed?null:lastConfirmed.replace(/^(Confirmado|confirmado|informado)\s+/,"");
   const rest=[when,extra].filter(Boolean).join(" · ");
-  return <span className={cn("block font-sans text-subtitle leading-subtitle",className)}>{(status==="unconfirmed"||status==="closed")&&<span aria-hidden="true" className={cn("mr-2 inline-block size-2 rounded-pill align-[1px]",status==="unconfirmed"?"bg-ambar":"bg-vermelho")}/>}<span className={cn("font-semibold",statusTextColor[status])}>{label}</span>{rest&&<span className="font-regular text-cinza"> · {rest}</span>}</span>;
+  return <span className={cn("block font-sans text-subtitle leading-subtitle",className)}>{status==="closed"&&<span aria-hidden="true" className="mr-2 inline-block size-2 rounded-pill bg-vermelho align-[1px]"/>}<span className={cn(status==="unconfirmed"?"font-regular":"font-semibold",statusTextColor[status])}>{label}</span>{rest&&<span className="font-regular text-cinza"> · {rest}</span>}</span>;
 }
 
 export interface PlaceSummaryProps { title:string; subtitle:string; status?:PlaceStatus; statusLabel?:string; confirmations?:number; lastConfirmed?:string; className?:string; actions?:ReactNode;
@@ -143,7 +143,7 @@ export function PlaceSummary({title,subtitle,status="safe",statusLabel,confirmat
 export const PlaceCard=forwardRef<HTMLDivElement,PlaceCardProps>(({title,subtitle,status="safe",statusLabel,expanded=false,onExpandedChange,criteria=[],attention=[],address,access,bring,hours,confirmations=0,lastConfirmed,onRoute,onShare,onDetails,loading=false,actions,children,className,onClick,...props},ref)=>{
   const id=useId();
   const lastLine=lastConfirmedText(confirmations,lastConfirmed);
-  return <Card ref={ref} variant="default" className={cn(className,"h-auto min-h-0 max-h-none min-w-0 overflow-visible break-words rounded-none border-0 bg-transparent px-0 py-3 sm:p-0 sm:py-3",expanded&&!loading&&"py-4 sm:py-4")} aria-busy={loading||undefined} {...props} onClick={event=>{
+  return <Card ref={ref} variant="default" className={cn(className,"h-auto min-h-0 max-h-none min-w-0 overflow-visible break-words rounded-none border-0 bg-transparent px-0 py-3 sm:p-0 sm:py-3",expanded&&!loading&&"-mx-6 border-y-8 border-nevoa px-6 py-6 sm:px-6 sm:py-6")} aria-busy={loading||undefined} {...props} onClick={event=>{
     onClick?.(event);
     if(event.defaultPrevented||expanded||loading) return;
     if(event.target instanceof Element&&event.target.closest("button,a,input,select,textarea,[role='button']")) return;
