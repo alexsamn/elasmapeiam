@@ -85,7 +85,7 @@ export function PlaceDetails({criteria=[],attention=[],address,access,bring,hour
     </div>}
     {/* (09/12) Pontos de atenção antes dos critérios: o que pesa contra aparece primeiro. */}
     {/* (17/12) Sem títulos de seção: o ícone e a cor de cada pílula já dizem o que ela é. */}
-    {attentionLabels.length>0&&<ul aria-label="Pontos de atenção" className="flex flex-wrap gap-2">{attentionLabels.map(label=><li key={label} className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-pill border border-nevoa bg-papel px-3 font-sans text-subtitle leading-subtitle font-regular text-ambar"><Icon name="TriangleAlert" className="size-4 shrink-0"/><span className="min-w-0 break-words">{label}</span></li>)}</ul>}
+    {attentionLabels.length>0&&<ul aria-label="Pontos de atenção" className="flex flex-wrap gap-2">{attentionLabels.map(label=><li key={label} className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-pill border border-nevoa bg-papel px-3 font-sans text-subtitle leading-subtitle font-regular text-tinta"><Icon name="TriangleAlert" className="size-4 shrink-0 text-ambar"/><span className="min-w-0 break-words">{label}</span></li>)}</ul>}
     {confirmedLabels.length>0&&<ul aria-label="Critérios confirmados" className="flex flex-wrap gap-2">{confirmedLabels.map(label=>{const icon=criterionIconFor(label);return <li key={label} className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-pill bg-nevoa px-3 font-sans text-subtitle leading-subtitle font-regular">{icon&&icon in iconSet&&<Icon name={icon as IconName} className="size-4 shrink-0 text-cinza"/>}<span className="min-w-0 break-words">{label}</span></li>;})}</ul>}
     {/* (17/12) Endereço e entrada como linhas com ícone (pino e porta), separadas das pílulas por uma linha fina. */}
     {(address||access)&&<div className="flex flex-col gap-2 border-t border-nevoa pt-4 font-sans text-body leading-body font-regular">
@@ -104,7 +104,7 @@ export function PlaceDetails({criteria=[],attention=[],address,access,bring,hour
 }
 
 /** Cor do texto de cada status: verde funcionando, âmbar não confirmado, cinza fechado. */
-const statusTextColor:Record<PlaceStatus,string>={safe:"text-verde",unconfirmed:"text-ambar",closed:"text-tinta",shop:"text-tinta",alert:"text-tinta"};
+const statusTextColor:Record<PlaceStatus,string>={safe:"text-verde",unconfirmed:"text-tinta",closed:"text-tinta",shop:"text-tinta",alert:"text-tinta"};
 
 /**
  * (09/12) Linha do status, inspirada na hierarquia "Aberto · Fecha 22:00": status em texto colorido + há quanto tempo.
@@ -115,7 +115,7 @@ export function StatusLine({status="safe",statusLabel,lastConfirmed,extra,classN
   // (17/12) "há 1 semana" sem "confirmado": ao lado do status, a palavra não acrescenta nada.
   const when=status==="unconfirmed"||!lastConfirmed?null:lastConfirmed.replace(/^(Confirmado|confirmado|informado)\s+/,"");
   const rest=[when,extra].filter(Boolean).join(" · ");
-  return <span className={cn("block font-sans text-subtitle leading-subtitle",className)}><span className={cn("font-semibold",statusTextColor[status])}>{label}</span>{rest&&<span className="font-regular text-cinza"> · {rest}</span>}</span>;
+  return <span className={cn("block font-sans text-subtitle leading-subtitle",className)}>{(status==="unconfirmed"||status==="closed")&&<span aria-hidden="true" className={cn("mr-2 inline-block size-2 rounded-pill align-[1px]",status==="unconfirmed"?"bg-ambar":"bg-vermelho")}/>}<span className={cn("font-semibold",statusTextColor[status])}>{label}</span>{rest&&<span className="font-regular text-cinza"> · {rest}</span>}</span>;
 }
 
 export interface PlaceSummaryProps { title:string; subtitle:string; status?:PlaceStatus; statusLabel?:string; confirmations?:number; lastConfirmed?:string; className?:string; actions?:ReactNode;

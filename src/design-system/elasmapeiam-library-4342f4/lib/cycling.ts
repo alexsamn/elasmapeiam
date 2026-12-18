@@ -6,6 +6,6 @@ export const statusStyles = {
  closed: {label:"Fechado",surface:"bg-borda",dot:"bg-muted-foreground",icon:"Circle"},
 } as const;
 export type PlaceStatus = keyof typeof statusStyles;
-export type PinKind = "safe" | "shop" | "unconfirmed";
+export type PinKind = "safe" | "shop" | "unconfirmed" | "closed";
 export const toastDuration = 3000;
 export function toggleExpanded(current: string | null, next: string) {return current === next ? null : next;}

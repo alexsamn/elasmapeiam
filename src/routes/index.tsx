@@ -33,7 +33,7 @@ export const Route = createFileRoute("/")({
 
 // Oficinas saíram do mapa (16/11): a validação não confirmou a dor. O filtro fica como "Em breve".
 type Filter = "parking";
-const kindsFor: Record<Filter, string[]> = { parking: ["safe", "unconfirmed"] };
+const kindsFor: Record<Filter, string[]> = { parking: ["safe", "unconfirmed", "closed"] };
 
 function Index() {
   const [selectedId, setSelectedId] = useState<string | null>(null);

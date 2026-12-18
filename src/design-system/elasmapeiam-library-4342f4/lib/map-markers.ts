@@ -1,4 +1,4 @@
-export type MarkerKind = "bike_parking" | "repair_shop" | "unconfirmed";
+export type MarkerKind = "bike_parking" | "repair_shop" | "unconfirmed" | "closed";
 export interface TheftReport { status: "approved" | "pending" | "rejected" }
 export const markerMetrics = { width: 36, height: 44, icon: 20, stroke: 1.5, selectedScale: 1.2, selectedStroke: 3, cluster: 40 } as const;
 export const theftAreaRules = { minimumApproved: 3, diameterMeters: 300, minimumOpacity: 0.3, opacityPerReport: 0.05, maximumOpacity: 0.5 } as const;

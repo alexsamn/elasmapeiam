@@ -63,7 +63,8 @@ export function rowToPlace(row: LugarRow): Place {
   const { confirmed, attention, access, bring, hours } = describeCriteria(row.criterios);
   const closed = row.status === "fechado" || row.status === "quebrado" || row.status === "nao_existe_mais";
   const working = row.status === "funcionando" && row.confirmacoes > 0;
-  const kind = isShop ? "shop" : working ? "safe" : "unconfirmed";
+  // (18/12) Fechado tem pino próprio (vermelho), igual à bolinha do card.
+  const kind = isShop ? "shop" : closed ? "closed" : working ? "safe" : "unconfirmed";
   // Status do bicicletário no topo do card: Funcionando / Fechado / Quebrado / Não existe mais / Não confirmado.
   const status = isShop
     ? {}

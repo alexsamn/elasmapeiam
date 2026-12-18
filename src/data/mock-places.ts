@@ -53,8 +53,8 @@ export const mockPlaces: Place[] = [
   { id: "u2", kind: "unconfirmed", title: "Paraciclo R. Cardeal Arcoverde", subtitle: "Bicicletário · Pinheiros", type: "Bicicletário", bairro: "Pinheiros", address: "R. Cardeal Arcoverde, 2300", position: [-23.562, -46.696], criteria: [], confirmations: 0 },
 ];
 
-export const statusForKind: Record<PinKind, PlaceStatus> = { safe: "safe", shop: "shop", unconfirmed: "unconfirmed" };
-export const markerKindFor = { safe: "bike_parking", shop: "repair_shop", unconfirmed: "unconfirmed" } as const;
+export const statusForKind: Record<PinKind, PlaceStatus> = { safe: "safe", shop: "shop", unconfirmed: "unconfirmed", closed: "closed" };
+export const markerKindFor = { safe: "bike_parking", shop: "repair_shop", unconfirmed: "unconfirmed", closed: "closed" } as const;
 export function distanceMeters(a: [number, number], b: [number, number]) { const R = 6371000, r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 export function formatDistance(m: number) { return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`; }
 export function placeSubtitle(p: Place, from: [number, number] | null, suffix = "de você") { return from ? `${p.type} · ${formatDistance(distanceMeters(from, p.position))} ${suffix}` : p.type; }

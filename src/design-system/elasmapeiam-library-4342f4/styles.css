@@ -73,14 +73,16 @@
   --container-content:1280px;
 }
 :root {
-  /* (17/12) 6 tokens de cor. Nada no app usa outra cor.
-     Verde = dá pra parar aqui. Âmbar = ainda não se sabe / atenção. Erro e ação falam por ícone, peso e contraste. */
+  /* (18/12) 7 tokens de cor. Nada no app usa outra cor.
+     Verde = dá pra parar. Âmbar = ainda não se sabe / atenção. Vermelho = não dá (fechado, "Não").
+     Âmbar e vermelho só em pino, ícone e bolinha: o texto ao lado fica em tinta. */
   --papel: #FFFFFF;   /* superfícies: painel, card, campo, janela */
   --nevoa: #EAE9E5;   /* fundo da página, pílulas, botões secundários, linhas */
   --cinza: #656563;   /* texto de apoio, ícones, placeholder (4,8:1 na névoa, 5,8:1 no papel) */
   --tinta: #151515;   /* texto, ação principal, seleção, você no mapa */
   --verde: #1F6E4B;
-  --ambar: #8C5800;   /* não confirmado e pontos de atenção (4,9:1 na névoa, 6,0:1 no papel) */   /* funcionando (5,1:1 na névoa, 6,2:1 no papel) */
+  --ambar: #F2A900;   /* só preenchimento (tinta em cima: 9,1:1); nunca texto (2,0:1 no papel) */
+  --vermelho: #C8312A; /* fechado e "Não" (5,4:1 no papel; branco em cima 5,4:1) */   /* funcionando (5,1:1 na névoa, 6,2:1 no papel) */
 
   /* Escala de tipo (17/12): 12 · 14 · 16 · 20 · 28. Pesos: 400 e 600. */
   --text-chip: 12px;      --leading-chip: 16px;
@@ -110,11 +112,11 @@
   --foreground: var(--tinta); --muted-foreground: var(--cinza); --feedback-muted: var(--cinza);
   --fundo: var(--nevoa); --borda: var(--nevoa); --branco: var(--papel); --preto: var(--tinta);
   --rosa: var(--tinta); --lilas: var(--tinta); --azul: var(--nevoa); --amarelo: var(--ambar); --abacate: var(--verde);
-  --vermelho: var(--tinta); --vermelho-forte: var(--tinta);
+  --vermelho-forte: var(--vermelho);
   --safe: var(--verde); --shop: var(--nevoa); --unconfirmed: var(--ambar); --alert: var(--tinta); --accent: var(--tinta);
   --safe-soft: var(--nevoa); --safe-tint: var(--nevoa); --shop-soft: var(--nevoa); --unconfirmed-soft: var(--nevoa);
   --lilas-soft: var(--nevoa); --rosa-soft: var(--nevoa); --error-soft: var(--nevoa);
-  --safe-dot: var(--verde); --shop-dot: var(--cinza); --unconfirmed-dot: var(--ambar); --unconfirmed-text: var(--ambar);
+  --safe-dot: var(--verde); --shop-dot: var(--cinza); --unconfirmed-dot: var(--ambar); --unconfirmed-text: var(--tinta);
   --safe-text: var(--verde); --lilas-dot: var(--tinta);
   --primary-hover: var(--tinta); --accent-hover: var(--tinta); --error: var(--tinta);
   --hover: var(--nevoa); --skeleton: var(--nevoa); --handle: var(--cinza); --checkbox-border: var(--cinza);
@@ -212,7 +214,8 @@
 .marker-svg[data-kind="repair_shop"] .marker-shape {fill:var(--shop);}
 .marker-svg[data-kind="unconfirmed"] .marker-shape {fill:var(--unconfirmed);stroke:var(--papel);stroke-dasharray:3 2.5;}
 .marker-glyph {color:var(--papel);}
-.marker-svg[data-kind="repair_shop"] .marker-glyph {color:var(--tinta);}
+.marker-svg[data-kind="closed"] .marker-shape {fill:var(--vermelho);}
+.marker-svg[data-kind="unconfirmed"] .marker-glyph,.marker-svg[data-kind="repair_shop"] .marker-glyph {color:var(--tinta);}
 .marker-svg[data-selected="true"] {scale:var(--marker-selected-scale);}
 .marker-svg[data-selected="true"] .marker-shape {stroke:var(--tinta);stroke-width:var(--marker-selected-stroke);stroke-dasharray:none;}
 .cluster-svg {display:block;width:var(--cluster-size);height:var(--cluster-size);border-radius:var(--radius-pill);box-shadow:var(--marker-cluster-shadow);}

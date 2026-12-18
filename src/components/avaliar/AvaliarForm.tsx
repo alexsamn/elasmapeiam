@@ -18,7 +18,7 @@ import {
 // Verde = funcionando, âmbar = ponto de atenção, vermelho = não dá (mesmas cores do card).
 const RESPOSTAS: { id: Resposta; label: string; icon: ReactNode }[] = [
   { id: "sim", label: "Sim", icon: <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--safe-dot)"/><path d="m8 12.5 2.5 2.5L16 9.5" fill="none" stroke="var(--papel)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg> },
-  { id: "ressalvas", label: "Com ressalvas", icon: <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" fill="var(--unconfirmed-dot)"/><path d="M12 9v4" stroke="var(--papel)" strokeWidth="2.2" strokeLinecap="round"/><path d="M12 17h.01" stroke="var(--papel)" strokeWidth="2.4" strokeLinecap="round"/></svg> },
+  { id: "ressalvas", label: "Com ressalvas", icon: <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" fill="var(--unconfirmed-dot)"/><path d="M12 9v4" stroke="var(--tinta)" strokeWidth="2.2" strokeLinecap="round"/><path d="M12 17h.01" stroke="var(--tinta)" strokeWidth="2.4" strokeLinecap="round"/></svg> },
   { id: "nao", label: "Não", icon: <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--vermelho-forte)"/><path d="m9 9 6 6M15 9l-6 6" stroke="var(--papel)" strokeWidth="2.2" strokeLinecap="round"/></svg> },
 ];
 /** (17/12) Gratuito e Pago voltam a ser pílulas, no fim do grupo, sem o rótulo "Custo" (marcar um desmarca o outro). */
@@ -122,7 +122,7 @@ export function AvaliarForm({ lugar, onSent, naPagina = false }: AvaliarFormProp
               const atencao = p.id === "costuma_lotar";
               return (
                 <FilterChip key={p.id} type="button" selected={ativa} icon={iconFor(p.label)}
-                  className={atencao && !ativa ? "text-ambar [&_svg]:text-ambar" : undefined}
+                  className={atencao && !ativa ? "[&_svg]:text-ambar" : undefined}
                   onSelectedChange={() => setPilulas(atual => alternarPilula(atual, p.id))}>
                   {p.label}
                 </FilterChip>
